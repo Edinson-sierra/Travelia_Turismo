@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reservar Viaje</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#f4f6f9;
+}
+
+.navbar{
+background:#0f172a;
+color:white;
+padding:15px 40px;
+font-size:20px;
+font-weight:bold;
+}
+
+.container{
+padding:40px;
+display:flex;
+justify-content:center;
+}
+
+.card{
+background:white;
+width:500px;
+padding:30px;
+border-radius:18px;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+.card h2{
+margin-bottom:20px;
+}
+
+.form-group{
+margin-bottom:18px;
+}
+
+label{
+display:block;
+font-weight:bold;
+margin-bottom:6px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+button{
+margin-top:15px;
+width:100%;
+padding:14px;
+border:none;
+background:#0ea5e9;
+color:white;
+font-size:16px;
+border-radius:10px;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#0284c7;
+}
+
+.links{
+margin-top:15px;
+text-align:center;
+}
+
+.links a{
+text-decoration:none;
+margin:0 10px;
+color:#0ea5e9;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+🌎 TravelAI - Reserva
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Reservar Destino</h2>
+
+<div class="form-group">
+<label>Destino</label>
+<select>
+<option>Cartagena</option>
+<option>Santa Marta</option>
+<option>San Andrés</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Fecha de llegada</label>
+<input type="date">
+</div>
+
+<div class="form-group">
+<label>Fecha de salida</label>
+<input type="date">
+</div>
+
+<div class="form-group">
+<label>Personas</label>
+<input type="number" placeholder="Número de viajeros">
+</div>
+
+<div class="form-group">
+<label>Tipo de alojamiento</label>
+<select>
+<option>Hotel</option>
+<option>Hostal</option>
+<option>Resort</option>
+</select>
+</div>
+
+<button>Confirmar Reserva</button>
+
+<div class="links">
+<a href="/explorar">Explorar</a>
+<a href="/itinerario">Itinerario</a>
+<a href="/chatbot">Chatbot</a>
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
