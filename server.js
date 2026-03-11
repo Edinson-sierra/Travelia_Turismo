@@ -230,6 +230,17 @@ app.get("/explorar", async (req, res) => {
   }
 
 });
+app.get("/reserva",(req,res)=>{
+res.render("reserva")
+})
+
+app.get("/itinerario",(req,res)=>{
+res.render("itinerario")
+})
+
+app.get("/chatbot",(req,res)=>{
+res.render("chatbot")
+})
 
 // ==========================
 // MAPA DE DESTINOS
