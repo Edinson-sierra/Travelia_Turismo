@@ -201,6 +201,65 @@ app.get("/home", async (req, res) => {
   });
 
 });
+// ==========================
+// EXPLORAR DESTINOS
+// ==========================
+
+app.get("/explorar", async (req, res) => {
+
+  try {
+
+    const { data: destinos, error } = await supabase
+      .from("destinos")
+      .select("*");
+
+    if (error) {
+      console.log(error);
+      return res.send("Error cargando destinos");
+    }
+
+    res.render("explorar", {
+      destinos: destinos || []
+    });
+
+  } catch (err) {
+
+    console.log(err);
+    res.send("Error cargando explorar");
+
+  }
+
+});
+
+// ==========================
+// MAPA DE DESTINOS
+// ==========================
+
+app.get("/mapa", async (req, res) => {
+
+  try {
+
+    const { data: destinos, error } = await supabase
+      .from("destinos")
+      .select("*");
+
+    if (error) {
+      console.log(error);
+      return res.send("Error cargando destinos");
+    }
+
+    res.render("mapa", {
+      destinos: destinos || []
+    });
+
+  } catch (err) {
+
+    console.log(err);
+    res.send("Error cargando mapa");
+
+  }
+
+});
 
 // ==========================
 // LOGOUT
