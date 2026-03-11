@@ -237,6 +237,9 @@ res.render("reserva")
 app.get("/itinerario",(req,res)=>{
 res.render("itinerario")
 })
+app.get("/perfil",(req,res)=>{
+res.render("perfil")
+})
 
 app.get("/chatbot",(req,res)=>{
 res.render("chatbot")
