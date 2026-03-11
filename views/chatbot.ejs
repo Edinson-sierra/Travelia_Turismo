@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>TravelAI Chatbot</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#e2e8f0;
+}
+
+.navbar{
+background:#0f172a;
+color:white;
+padding:15px 40px;
+font-size:20px;
+font-weight:bold;
+}
+
+.chat-container{
+max-width:800px;
+margin:40px auto;
+background:white;
+border-radius:18px;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+display:flex;
+flex-direction:column;
+height:500px;
+}
+
+.messages{
+flex:1;
+padding:20px;
+overflow-y:auto;
+}
+
+.message{
+margin-bottom:15px;
+padding:12px 16px;
+border-radius:12px;
+max-width:70%;
+}
+
+.bot{
+background:#e0f2fe;
+}
+
+.user{
+background:#d1fae5;
+margin-left:auto;
+}
+
+.input-area{
+display:flex;
+border-top:1px solid #ddd;
+}
+
+input{
+flex:1;
+padding:14px;
+border:none;
+outline:none;
+}
+
+button{
+padding:14px 20px;
+border:none;
+background:#0ea5e9;
+color:white;
+cursor:pointer;
+}
+
+.nav{
+text-align:center;
+margin-top:20px;
+}
+
+.nav a{
+margin:0 10px;
+text-decoration:none;
+color:#0284c7;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+🤖 TravelAI Chatbot
+</div>
+
+<div class="chat-container">
+
+<div class="messages">
+
+<div class="message bot">
+Hola 👋 soy tu asistente turístico. ¿A dónde quieres viajar?
+</div>
+
+<div class="message user">
+Quiero viajar a Cartagena
+</div>
+
+<div class="message bot">
+Excelente elección 🌴 Cartagena tiene playas increíbles y un centro histórico hermoso.
+</div>
+
+</div>
+
+<div class="input-area">
+<input placeholder="Escribe tu mensaje...">
+<button>Enviar</button>
+</div>
+
+</div>
+
+<div class="nav">
+<a href="/explorar">Explorar</a>
+<a href="/reserva">Reservar</a>
+<a href="/itinerario">Itinerario</a>
+</div>
+
+</body>
+</html>
