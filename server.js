@@ -1,0 +1,225 @@
+require("dotenv").config();
+
+const express = require("express");
+const path = require("path");
+const { createClient } = require("@supabase/supabase-js");
+const session = require("express-session");
+
+const app = express();
+
+// ==========================
+// CONFIGURACIÓN
+// ==========================
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+app.use(session({
+  secret: "travelai_secret_key",
+  resave: false,
+  saveUninitialized: false
+}));
+
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+app.use(express.static(path.join(__dirname, "public")));
+
+// ==========================
+// SUPABASE
+// ==========================
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_ANON_KEY
+);
+
+// ==========================
+// LANDING
+// ==========================
+
+app.get("/", (req, res) => {
+  res.render("landing");
+});
+
+// ==========================
+// LOGIN
+// ==========================
+
+app.get("/login", (req, res) => {
+  res.render("login");
+});
+
+app.post("/login", async (req, res) => {
+
+  const { email, password } = req.body;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    return res.send("Error al iniciar sesión: " + error.message);
+  }
+
+  req.session.user = {
+    id: data.user.id,
+    email: data.user.email
+  };
+
+  res.redirect("/home");
+
+});
+
+// ==========================
+// GOOGLE LOGIN / REGISTRO
+// ==========================
+
+app.get("/auth/google", async (req, res) => {
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: "http://localhost:3000/auth/callback"
+    }
+  });
+
+  if (error) {
+    return res.send("Error Google OAuth: " + error.message);
+  }
+
+  res.redirect(data.url);
+
+});
+
+// ==========================
+// CALLBACK OAUTH
+// ==========================
+
+app.get("/auth/callback", async (req, res) => {
+
+  try {
+
+    const { code } = req.query;
+
+    if (!code) {
+      console.log("❌ No llegó el code de OAuth");
+      return res.redirect("/login");
+    }
+
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+
+    if (error) {
+      console.log(error);
+      return res.send("Error OAuth: " + error.message);
+    }
+
+    const user = data.user;
+
+    req.session.user = {
+      id: user.id,
+      email: user.email
+    };
+
+    console.log("✅ Usuario logueado:", user.email);
+
+    res.redirect("/home");
+
+  } catch (err) {
+
+    console.log("Error callback:", err);
+    res.redirect("/login");
+
+  }
+
+});
+
+// ==========================
+// REGISTRO
+// ==========================
+
+app.get("/register", (req, res) => {
+  res.render("register");
+});
+
+app.post("/register", async (req, res) => {
+
+  const { email, password } = req.body;
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    return res.send("Error al registrar: " + error.message);
+  }
+
+  res.redirect("/login");
+
+});
+
+// ==========================
+// HOME PROTEGIDO
+// ==========================
+
+app.get("/home", async (req, res) => {
+
+  if (!req.session.user) {
+    return res.redirect("/login");
+  }
+
+  const userId = req.session.user.id;
+
+  const { count: totalDestinos } = await supabase
+    .from("destinos")
+    .select("*", { count: "exact", head: true });
+
+  const { count: totalReservas } = await supabase
+    .from("reservas")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", userId);
+
+  const { count: totalItinerarios } = await supabase
+    .from("itinerarios")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", userId);
+
+  const { data: destinos } = await supabase
+    .from("destinos")
+    .select("*");
+
+  res.render("home", {
+    user: req.session.user,
+    stats: {
+      destinos: totalDestinos || 0,
+      reservas: totalReservas || 0,
+      itinerarios: totalItinerarios || 0,
+      recomendaciones: 0
+    },
+    destinos: destinos || []
+  });
+
+});
+
+// ==========================
+// LOGOUT
+// ==========================
+
+app.get("/logout", async (req, res) => {
+
+  await supabase.auth.signOut();
+
+  req.session.destroy(() => {
+    res.redirect("/");
+  });
+
+});
+
+// ==========================
+// SERVIDOR
+// ==========================
+
+app.listen(3000, () => {
+  console.log("🔥 TravelAI corriendo en http://localhost:3000");
+});

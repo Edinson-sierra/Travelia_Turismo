@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Registro - TravelAI</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI', Arial, sans-serif;
+}
+
+/* FONDO */
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+
+background:
+linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+url("https://images.unsplash.com/photo-1501785888041-af3ef285b470");
+
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+}
+
+/* CAJA */
+
+.register-box{
+width:400px;
+padding:45px;
+border-radius:20px;
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(15px);
+border:1px solid rgba(255,255,255,0.2);
+box-shadow:0 20px 40px rgba(0,0,0,0.3);
+text-align:center;
+animation:fadeUp 0.8s ease;
+}
+
+/* ANIMACIÓN */
+
+@keyframes fadeUp{
+from{
+opacity:0;
+transform:translateY(40px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+/* TABS */
+
+.tabs{
+display:flex;
+justify-content:space-around;
+margin-bottom:30px;
+font-weight:600;
+font-size:15px;
+}
+
+.tabs a{
+text-decoration:none;
+color:#ccc;
+padding-bottom:5px;
+position:relative;
+transition:0.3s;
+}
+
+.tabs a:hover{
+color:white;
+}
+
+.tabs .active{
+color:white;
+}
+
+.tabs .active::after{
+content:"";
+position:absolute;
+width:100%;
+height:3px;
+background:#ff5a5f;
+bottom:-6px;
+left:0;
+border-radius:5px;
+}
+
+/* INPUTS */
+
+.input-group{
+margin-bottom:20px;
+position:relative;
+}
+
+.input-group input{
+width:100%;
+padding:13px;
+border-radius:12px;
+border:none;
+outline:none;
+font-size:14px;
+background:rgba(255,255,255,0.9);
+transition:0.3s;
+}
+
+.input-group input:focus{
+transform:scale(1.02);
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* VER PASSWORD */
+
+.toggle-password{
+position:absolute;
+right:12px;
+top:50%;
+transform:translateY(-50%);
+cursor:pointer;
+color:#555;
+font-size:14px;
+}
+
+/* BOTON REGISTRO */
+
+.register-btn{
+width:100%;
+padding:14px;
+border:none;
+border-radius:30px;
+font-size:15px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+background:linear-gradient(135deg,#ff7e5f,#ff5a5f);
+transition:0.3s;
+}
+
+.register-btn:hover{
+transform:translateY(-3px) scale(1.03);
+box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+/* SEPARADOR */
+
+.divider{
+margin:25px 0;
+display:flex;
+align-items:center;
+color:#ddd;
+font-size:13px;
+}
+
+.divider::before,
+.divider::after{
+content:"";
+flex:1;
+height:1px;
+background:#ddd;
+margin:0 10px;
+}
+
+/* BOTONES SOCIALES */
+
+.social-login{
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.google-btn,
+.facebook-btn{
+
+display:flex;
+align-items:center;
+justify-content:center;
+gap:10px;
+
+padding:12px;
+
+border-radius:10px;
+
+text-decoration:none;
+
+font-weight:600;
+
+transition:0.3s;
+
+}
+
+.google-btn{
+background:white;
+color:#444;
+}
+
+.google-btn:hover{
+background:#f3f3f3;
+}
+
+.facebook-btn{
+background:#1877f2;
+color:white;
+}
+
+.facebook-btn:hover{
+background:#0f5ed7;
+}
+
+.social-login img{
+width:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="register-box">
+
+<div class="tabs">
+<a href="/register" class="active">Regístrate</a>
+<a href="/login">Inicia sesión</a>
+</div>
+
+<form action="/register" method="POST">
+
+<div class="input-group">
+<input 
+type="email"
+name="email"
+placeholder="Correo electrónico"
+required>
+</div>
+
+<div class="input-group">
+<input
+type="password"
+id="password"
+name="password"
+placeholder="Contraseña"
+required>
+
+<span
+class="toggle-password"
+onclick="togglePassword()">
+👁
+</span>
+
+</div>
+
+<button type="submit" class="register-btn">
+Crear Cuenta
+</button>
+
+</form>
+
+<!-- SEPARADOR -->
+
+<div class="divider">
+o registrarte con
+</div>
+
+<!-- LOGIN SOCIAL -->
+
+<div class="social-login">
+
+<a href="/auth/google" class="google-btn">
+<img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png">
+Registrarse con Google
+</a>
+
+<a href="/auth/facebook" class="facebook-btn">
+<img src="https://cdn-icons-png.flaticon.com/512/733/733547.png">
+Registrarse con Facebook
+</a>
+
+</div>
+
+</div>
+
+<script>
+
+function togglePassword(){
+
+const input = document.getElementById("password");
+
+input.type = input.type === "password"
+? "text"
+: "password";
+
+}
+
+</script>
+
+</body>
+</html>

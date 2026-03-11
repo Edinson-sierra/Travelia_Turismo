@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inicio - TravelAI</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: #f5f6fa;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background-color: #111827;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: #8b5cf6;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      color: white;
+    }
+
+    .logout-btn {
+      background-color: #c0392b;
+      border: none;
+      padding: 8px 14px;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background-color: #a93226;
+    }
+
+    /* CONTENIDO */
+    .container {
+      padding: 40px 80px;
+    }
+
+    .welcome {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      margin-top: 5px;
+    }
+
+    /* CARDS */
+    .cards {
+      display: flex;
+      gap: 30px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background-color: white;
+      padding: 25px;
+      border-radius: 12px;
+      width: 220px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .card h3 {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 0;
+    }
+
+    .card p {
+      font-size: 28px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    /* DESTINOS */
+    .destinos {
+      margin-top: 60px;
+    }
+
+    .destinos-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      margin-top: 20px;
+    }
+
+    .destino-card {
+      background: white;
+      width: 260px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      overflow: hidden;
+      transition: 0.3s;
+    }
+
+    .destino-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .destino-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+
+    .destino-content {
+      padding: 15px;
+    }
+
+    .destino-content h3 {
+      margin: 0 0 5px 0;
+    }
+
+    .destino-content p {
+      font-size: 14px;
+      color: #555;
+      margin: 5px 0;
+    }
+
+    .precio {
+      font-weight: bold;
+      font-size: 16px;
+      margin-top: 8px;
+    }
+
+    .reservar-btn {
+      width: 100%;
+      padding: 8px;
+      background: #8b5cf6;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .reservar-btn:hover {
+      background: #7c3aed;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+      .cards {
+        flex-direction: column;
+      }
+      .destinos-grid {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="navbar">
+    <div class="logo">✨ TravelAI</div>
+
+    <div class="nav-links">
+      <a href="#">Inicio</a>
+      <a href="explorar">Explorar</a>
+      <a href="#">Itinerarios</a>
+      <a href="#">Reservas</a>
+      <a href="#">Perfil</a>
+
+      <form action="/logout" method="GET" style="margin:0;">
+        <button class="logout-btn">Cerrar sesión</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="welcome">
+      Hola, <%= user.email %> 👋
+    </div>
+
+    <div class="subtitle">
+      Descubre destinos personalizados para ti
+    </div>
+
+    <div class="cards">
+
+      <div class="card">
+        <h3>Destinos disponibles</h3>
+        <p><%= stats?.destinos || 0 %></p>
+      </div>
+
+      <div class="card">
+        <h3>Reservas activas</h3>
+        <p><%= stats?.reservas || 0 %></p>
+      </div>
+
+      <div class="card">
+        <h3>Itinerarios</h3>
+        <p><%= stats?.itinerarios || 0 %></p>
+      </div>
+
+      <div class="card">
+        <h3>Recomendaciones</h3>
+        <p><%= stats?.recomendaciones || 0 %></p>
+      </div>
+
+    </div>
+
+    <!-- 🔥 SECCIÓN DESTINOS (AGREGADA SIN QUITAR NADA) -->
+
+    <div class="destinos">
+      <h2>🌍 Destinos disponibles</h2>
+
+      <div class="destinos-grid">
+
+        <% if (!destinos || destinos.length === 0) { %>
+          <p>No hay destinos disponibles aún.</p>
+        <% } %>
+
+        <% destinos.forEach(destino => { %>
+
+          <div class="destino-card">
+
+           <img src="<%= destino.imagen_url %>" alt="<%= destino.nombre %>">
+
+            <div class="destino-content">
+
+              <h3><%= destino.nombre %></h3>
+
+              <p>📍 <%= destino.pais %></p>
+
+              <p><%= destino.descripcion %></p>
+
+              <div class="precio">
+                💰 $<%= destino.precio %>
+              </div>
+
+              <form action="/reservar/<%= destino.id %>" method="POST">
+                <button class="reservar-btn">Reservar</button>
+              </form>
+
+            </div>
+
+          </div>
+
+        <% }) %>
+
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

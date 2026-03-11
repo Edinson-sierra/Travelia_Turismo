@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Recuperar contraseña</title>
+</head>
+<body style="font-family:Arial;background:#1e3a70;display:flex;justify-content:center;align-items:center;height:100vh;">
+
+<div style="background:white;padding:30px;border-radius:10px;width:300px;text-align:center;">
+  <h2>Recuperar contraseña</h2>
+
+  <form action="/forgot-password" method="POST">
+    <input type="email" name="email" placeholder="Correo" required style="width:100%;padding:10px;margin:10px 0;">
+    <button type="submit" style="width:100%;padding:10px;background:#2f4f8f;color:white;border:none;">
+      Enviar correo
+    </button>
+  </form>
+
+  <br>
+  <a href="/login">Volver al login</a>
+</div>
+
+</body>
+</html>

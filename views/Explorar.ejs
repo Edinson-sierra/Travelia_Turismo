@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Explorar Destinos</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+    }
+
+    .navbar {
+      background: #111827;
+      color: white;
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 30px 60px;
+    }
+
+    .layout {
+      display: flex;
+      gap: 30px;
+      align-items: flex-start;
+    }
+
+    .left-panel {
+      flex: 1;
+      max-width: 420px;
+      overflow-y: auto;
+      max-height: 650px;
+    }
+
+    .right-panel {
+      flex: 2;
+    }
+
+    #map {
+      height: 650px;
+      width: 100%;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .titulo {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .subtitulo {
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+
+    .search-container {
+      margin: 20px 0 30px 0;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: white;
+      padding: 12px 18px;
+      border-radius: 30px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .search-icon {
+      margin-right: 10px;
+      font-size: 18px;
+      color: #6b7280;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .contador {
+      margin-top: 15px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 16px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+      margin: 0 0 8px 0;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .price {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #111827;
+    }
+
+    .popup-btn {
+      margin-top:10px;
+      padding:8px 12px;
+      background:#111827;
+      color:white;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">
+  🌎 TravelAI - Explorar
+</div>
+
+<div class="container">
+
+  <h1 class="titulo">Explorar Destinos</h1>
+  <p class="subtitulo">Descubre lugares increíbles</p>
+
+  <div class="layout">
+
+    <div class="left-panel">
+
+      <div class="search-container">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text"
+                 id="buscador"
+                 placeholder="Buscar destinos..."
+                 onkeyup="filtrarDestinos()">
+        </div>
+
+        <div class="contador">
+          <span id="contadorDestinos"></span> destinos encontrados
+        </div>
+      </div>
+
+      <div id="cardsContainer"></div>
+
+    </div>
+
+    <div class="right-panel">
+      <div id="map"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  const destinos = <%- JSON.stringify(destinos || []) %>;
+  const map = L.map('map').setView([20, 0], 2);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  const markers = [];
+  const cardsContainer = document.getElementById("cardsContainer");
+
+  destinos.forEach(destino => {
+    if (destino.lat && destino.lng) {
+
+      const marker = L.marker([destino.lat, destino.lng]).addTo(map);
+
+      marker.bindPopup(`
+        <h3>${destino.nombre}</h3>
+        <p>${destino.descripcion}</p>
+        <p><strong>$${destino.precio}</strong></p>
+        <button 
+          class="popup-btn"
+          onclick="verRuta(${destino.lat}, ${destino.lng})">
+          📍 Ver ruta
+        </button>
+      `);
+
+      marker.destinoNombre = destino.nombre.toLowerCase();
+      markers.push(marker);
+
+      const card = document.createElement("div");
+      card.classList.add("card");
+      card.innerHTML = `
+        <h3>${destino.nombre}</h3>
+        <p>${destino.descripcion}</p>
+        <div class="price">$${destino.precio}</div>
+      `;
+
+      card.addEventListener("click", () => {
+        map.setView([destino.lat, destino.lng], 13, { animate: true });
+        marker.openPopup();
+      });
+
+      cardsContainer.appendChild(card);
+      marker.cardElement = card;
+    }
+  });
+
+  document.getElementById("contadorDestinos").innerText = markers.length;
+
+  function filtrarDestinos() {
+    const texto = document.getElementById("buscador").value.toLowerCase();
+    let visibles = 0;
+
+    markers.forEach(marker => {
+      if (marker.destinoNombre.includes(texto)) {
+        marker.addTo(map);
+        marker.cardElement.style.display = "block";
+        visibles++;
+      } else {
+        map.removeLayer(marker);
+        marker.cardElement.style.display = "none";
+      }
+    });
+
+    document.getElementById("contadorDestinos").innerText = visibles;
+  }
+
+  function verRuta(lat, lng) {
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+    window.open(url, "_blank");
+  }
+
+</script>
+
+</body>
+</html>
