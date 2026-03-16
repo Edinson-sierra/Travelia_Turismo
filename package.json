@@ -11,6 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@googlemaps/google-maps-services-js": "^3.4.2",
     "@supabase/supabase-js": "^2.96.0",
     "bcrypt": "^6.0.0",
     "body-parser": "^2.2.2",
