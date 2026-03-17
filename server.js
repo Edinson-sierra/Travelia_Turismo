@@ -245,35 +245,40 @@ app.get("/chatbot",(req,res)=>{
 res.render("chatbot")
 })
 
-// ==========================
-// MAPA DE DESTINOS
-// ==========================
+app.get("/home", async (req, res) => {
 
-app.get("/mapa", async (req, res) => {
-
-  try {
-
-    const { data: destinos, error } = await supabase
-      .from("destinos")
-      .select("*");
-
-    if (error) {
-      console.log(error);
-      return res.send("Error cargando destinos");
-    }
-
-    res.render("mapa", {
-      destinos: destinos || []
-    });
-
-  } catch (err) {
-
-    console.log(err);
-    res.send("Error cargando mapa");
-
+  if (!req.session.user) {
+    return res.redirect("/login");
   }
 
+  const userId = req.session.user.id;
+
+  const { count: totalDestinos } = await supabase
+    .from("destinos")
+    .select("*", { count: "exact", head: true });
+
+  const { count: totalReservas } = await supabase
+    .from("reservas")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", userId);
+
+  const { count: totalItinerarios } = await supabase
+    .from("itinerarios")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", userId);
+
+  res.render("home", {
+    user: req.session.user,
+    stats: {
+      destinos: totalDestinos || 0,
+      reservas: totalReservas || 0,
+      itinerarios: totalItinerarios || 0,
+      recomendaciones: 0
+    }
+  });
+
 });
+
 
 // ==========================
 // LOGOUT
