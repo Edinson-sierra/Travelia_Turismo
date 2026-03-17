@@ -1,258 +1,441 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Explorar Destinos</title>
+<meta charset="UTF-8">
 
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  />
+<!-- Título de la página -->
+<title>Explorar Destinos</title>
 
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f4f6;
-    }
+<style>
 
-    .navbar {
-      background: #111827;
-      color: white;
-      padding: 15px 40px;
-      font-size: 18px;
-      font-weight: bold;
-    }
+/* ================================
+   ESTILOS GENERALES DEL SITIO
+================================ */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+}
 
-    .container {
-      padding: 30px 60px;
-    }
+/* Barra superior */
+.navbar {
+    background: #111827;
+    color: white;
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: bold;
+}
 
-    .layout {
-      display: flex;
-      gap: 30px;
-      align-items: flex-start;
-    }
+/* Contenedor principal */
+.container {
+    padding: 30px 60px;
+}
 
-    .left-panel {
-      flex: 1;
-      max-width: 420px;
-      overflow-y: auto;
-      max-height: 650px;
-    }
+/* Layout de dos columnas */
+.layout {
+    display: flex;
+    gap: 30px;
+}
 
-    .right-panel {
-      flex: 2;
-    }
+/* Panel izquierdo (cards) */
+.left-panel {
+    flex: 1;
+    max-width: 420px;
+    overflow-y: auto;
+    max-height: 650px;
+}
 
-    #map {
-      height: 650px;
-      width: 100%;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-    }
+/* Panel derecho (mapa) */
+.right-panel {
+    flex: 2;
+}
 
-    .titulo {
-      font-size: 28px;
-      font-weight: bold;
-    }
+/* Contenedor del mapa */
+#map {
+    height: 650px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
 
-    .subtitulo {
-      color: #6b7280;
-      margin-bottom: 20px;
-    }
+/* Tarjetas */
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    cursor: pointer;
+    transition: 0.3s;
+}
 
-    .search-container {
-      margin: 20px 0 30px 0;
-    }
+.card:hover {
+    transform: translateY(-4px);
+}
 
-    .search-box {
-      display: flex;
-      align-items: center;
-      background: white;
-      padding: 12px 18px;
-      border-radius: 30px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    }
+/* Imagen dentro del card */
+.card img {
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
 
-    .search-icon {
-      margin-right: 10px;
-      font-size: 18px;
-      color: #6b7280;
-    }
+/* Buscador */
+.search-box {
+    display: flex;
+    margin-bottom: 20px;
+}
 
-    .search-box input {
-      border: none;
-      outline: none;
-      width: 100%;
-      font-size: 14px;
-    }
+.search-box input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+}
 
-    .contador {
-      margin-top: 15px;
-      color: #6b7280;
-      font-size: 14px;
-    }
+.search-box button {
+    margin-left: 10px;
+    padding: 10px 15px;
+    border: none;
+    background: #111827;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+}
 
-    .card {
-      background: white;
-      padding: 15px;
-      border-radius: 16px;
-      margin-bottom: 15px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-    }
-
-    .card h3 {
-      margin: 0 0 8px 0;
-    }
-
-    .card p {
-      margin: 0;
-      font-size: 14px;
-      color: #6b7280;
-    }
-
-    .price {
-      margin-top: 10px;
-      font-weight: bold;
-      color: #111827;
-    }
-
-    .popup-btn {
-      margin-top:10px;
-      padding:8px 12px;
-      background:#111827;
-      color:white;
-      border:none;
-      border-radius:8px;
-      cursor:pointer;
-    }
-
-  </style>
+</style>
 </head>
 
 <body>
 
+<!-- ================================
+   NAVBAR
+================================ -->
 <div class="navbar">
-  🌎 TravelAI - Explorar
+    🌎 TravelAI - Explorar
 </div>
 
 <div class="container">
 
-  <h1 class="titulo">Explorar Destinos</h1>
-  <p class="subtitulo">Descubre lugares increíbles</p>
+<h2>Explorar lugares turísticos</h2>
 
-  <div class="layout">
+<div class="layout">
 
-    <div class="left-panel">
+<!-- PANEL IZQUIERDO -->
+<div class="left-panel">
 
-      <div class="search-container">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="text"
-                 id="buscador"
-                 placeholder="Buscar destinos..."
-                 onkeyup="filtrarDestinos()">
-        </div>
-
-        <div class="contador">
-          <span id="contadorDestinos"></span> destinos encontrados
-        </div>
-      </div>
-
-      <div id="cardsContainer"></div>
-
+    <!-- Buscador -->
+    <div class="search-box">
+        <input id="ciudad" placeholder="Buscar ciudad (Ej: Cartagena)">
+        <button onclick="buscarCiudad()">Buscar</button>
     </div>
 
-    <div class="right-panel">
-      <div id="map"></div>
-    </div>
+    <!-- Contenedor de tarjetas -->
+    <div id="cardsContainer"></div>
 
-  </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- PANEL DERECHO -->
+<div class="right-panel">
+    <div id="map"></div>
+</div>
+
+</div>
+</div>
 
 <script>
-  const destinos = <%- JSON.stringify(destinos || []) %>;
-  const map = L.map('map').setView([20, 0], 2);
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
+/* =========================================================
+   VARIABLES GLOBALES
+========================================================= */
+let map                     // Mapa principal
+let markers = []           // Lista de marcadores
+let directionsService      // Servicio de rutas
+let directionsRenderer     // Render de rutas
+let ubicacionUsuario = null // Ubicación actual usuario
 
-  const markers = [];
-  const cardsContainer = document.getElementById("cardsContainer");
+const cardsContainer = document.getElementById("cardsContainer")
 
-  destinos.forEach(destino => {
-    if (destino.lat && destino.lng) {
+/* =========================================================
+   INICIALIZAR MAPA
+   API: Google Maps JavaScript API
+========================================================= */
+function iniciarMapa() {
 
-      const marker = L.marker([destino.lat, destino.lng]).addTo(map);
+    // Crear mapa
+    map = new google.maps.Map(document.getElementById("map"), {
+        center: { lat: 20, lng: 0 },
+        zoom: 2
+    })
 
-      marker.bindPopup(`
-        <h3>${destino.nombre}</h3>
-        <p>${destino.descripcion}</p>
-        <p><strong>$${destino.precio}</strong></p>
-        <button 
-          class="popup-btn"
-          onclick="verRuta(${destino.lat}, ${destino.lng})">
-          📍 Ver ruta
-        </button>
-      `);
+    // Inicializar sistema de rutas
+    directionsService = new google.maps.DirectionsService()
+    directionsRenderer = new google.maps.DirectionsRenderer({
+        map: map
+    })
 
-      marker.destinoNombre = destino.nombre.toLowerCase();
-      markers.push(marker);
+    // Obtener ubicación del usuario
+    obtenerUbicacionUsuario()
+}
 
-      const card = document.createElement("div");
-      card.classList.add("card");
-      card.innerHTML = `
-        <h3>${destino.nombre}</h3>
-        <p>${destino.descripcion}</p>
-        <div class="price">$${destino.precio}</div>
-      `;
+/* =========================================================
+   BUSCAR CIUDAD
+   API: Geocoding API
+========================================================= */
+function buscarCiudad() {
 
-      card.addEventListener("click", () => {
-        map.setView([destino.lat, destino.lng], 13, { animate: true });
-        marker.openPopup();
-      });
+    const ciudad = document.getElementById("ciudad").value
 
-      cardsContainer.appendChild(card);
-      marker.cardElement = card;
+    if (!ciudad) return
+
+    const geocoder = new google.maps.Geocoder()
+
+    geocoder.geocode({ address: ciudad }, (results, status) => {
+
+        if (status === "OK") {
+
+            const location = results[0].geometry.location
+
+            map.setCenter(location)
+            map.setZoom(13)
+
+            cargarLugares(location)
+        }
+    })
+}
+
+/* =========================================================
+   OBTENER UBICACIÓN DEL USUARIO
+   API: Navigator Geolocation
+========================================================= */
+function obtenerUbicacionUsuario() {
+
+    navigator.geolocation.getCurrentPosition((pos) => {
+
+        ubicacionUsuario = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+        }
+
+        centrarMapa(ubicacionUsuario, 14)
+        crearMarcadorUsuario(ubicacionUsuario)
+        dibujarRadio(ubicacionUsuario)
+        cargarLugares(ubicacionUsuario)
+    })
+}
+
+/* =========================================================
+   CENTRAR MAPA
+========================================================= */
+function centrarMapa(ubicacion, zoom) {
+    map.setCenter(ubicacion)
+    map.setZoom(zoom)
+}
+
+/* =========================================================
+   MARCADOR USUARIO
+========================================================= */
+function crearMarcadorUsuario(ubicacion) {
+
+    new google.maps.Marker({
+        position: ubicacion,
+        map: map,
+        icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+    })
+}
+
+/* =========================================================
+   RADIO DE BÚSQUEDA
+========================================================= */
+function dibujarRadio(ubicacion) {
+
+    const radio = new google.maps.Circle({
+        map: map,
+        center: ubicacion,
+        radius: 2000,
+        fillColor: "#ff5a5f",
+        fillOpacity: 0.2,
+        strokeColor: "#ff5a5f"
+    })
+
+    map.fitBounds(radio.getBounds())
+}
+
+/* =========================================================
+   CARGAR LUGARES
+   API: Google Places API
+========================================================= */
+function cargarLugares(ubicacion){
+
+    limpiarMapa()
+
+    const service = new google.maps.places.PlacesService(map)
+
+    service.textSearch({
+        location: ubicacion,
+        radius: 5000,
+        query: "lugares turísticos, puntos de interés, atracciones, centros históricos, museos, parques, playas, actividades al aire libre, centros comerciales, vida nocturna"
+    }, (results, status) => {
+
+        console.log("STATUS:", status)
+        console.log("RESULTS:", results)
+
+        if (status === google.maps.places.PlacesServiceStatus.OK) {
+
+            results.forEach(lugar => {
+                crearLugarUI(lugar)
+            })
+
+        } else {
+            cardsContainer.innerHTML = "<p>No se encontraron lugares</p>"
+        }
+    })
+}
+
+/* =========================================================
+   CREAR UI COMPLETA
+========================================================= */
+function crearLugarUI(lugar) {
+
+    const marker = crearMarcador(lugar)
+    crearCard(lugar)
+
+    const info = new google.maps.InfoWindow({
+        content: `<h3>${lugar.name}</h3>`
+    })
+
+    marker.addListener("click", () => {
+        info.open(map, marker)
+
+        if (ubicacionUsuario) {
+            trazarRuta(ubicacionUsuario, lugar.geometry.location)
+        }
+    })
+}
+
+/* =========================================================
+   CREAR MARCADOR
+========================================================= */
+function crearMarcador(lugar) {
+
+    const marker = new google.maps.Marker({
+        map: map,
+        position: lugar.geometry.location,
+        title: lugar.name
+    })
+
+    markers.push(marker)
+    return marker
+}
+
+/* =========================================================
+   CREAR CARD (CON DISTANCIA AUTOMÁTICA)
+========================================================= */
+function crearCard(lugar) {
+
+    const card = document.createElement("div")
+    card.classList.add("card")
+
+    const lat = lugar.geometry.location.lat()
+    const lng = lugar.geometry.location.lng()
+
+    const id = "info-" + lugar.place_id
+
+    // Obtener imagen si existe
+    let foto = ""
+    if (lugar.photos && lugar.photos.length > 0) {
+        foto = lugar.photos[0].getUrl({ maxWidth: 300 })
     }
-  });
 
-  document.getElementById("contadorDestinos").innerText = markers.length;
+    card.innerHTML = `
+        <img src="${foto}">
+        <h3>${lugar.name}</h3>
+        <p>${lugar.vicinity || "Ubicación no disponible"}</p>
+        <p id="${id}">Calculando distancia...</p>
+        <button onclick="verRuta(${lat}, ${lng})">Ver ruta</button>
+    `
 
-  function filtrarDestinos() {
-    const texto = document.getElementById("buscador").value.toLowerCase();
-    let visibles = 0;
+    cardsContainer.appendChild(card)
 
-    markers.forEach(marker => {
-      if (marker.destinoNombre.includes(texto)) {
-        marker.addTo(map);
-        marker.cardElement.style.display = "block";
-        visibles++;
-      } else {
-        map.removeLayer(marker);
-        marker.cardElement.style.display = "none";
-      }
-    });
+    // Calcular distancia automáticamente
+    if (ubicacionUsuario) {
 
-    document.getElementById("contadorDestinos").innerText = visibles;
-  }
+        trazarRuta(ubicacionUsuario, { lat, lng }, (info) => {
 
-  function verRuta(lat, lng) {
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-    window.open(url, "_blank");
-  }
+            const elemento = document.getElementById(id)
 
+            if (elemento) {
+                elemento.innerHTML = `🚗 ${info.distancia} | ⏱ ${info.duracion}`
+            }
+        })
+    }
+
+    // Evento click
+    card.addEventListener("click", () => {
+
+        centrarMapa({ lat, lng }, 15)
+
+        if (ubicacionUsuario) {
+            trazarRuta(ubicacionUsuario, { lat, lng })
+        }
+    })
+}
+
+/* =========================================================
+   TRAZAR RUTA
+   API: Directions API
+========================================================= */
+function trazarRuta(origen, destino, callback) {
+
+    directionsService.route({
+        origin: origen,
+        destination: destino,
+        travelMode: google.maps.TravelMode.DRIVING
+    }, (result, status) => {
+
+        if (status === "OK") {
+
+            directionsRenderer.setDirections(result)
+
+            if (callback) {
+                const datos = result.routes[0].legs[0]
+
+                callback({
+                    distancia: datos.distance.text,
+                    duracion: datos.duration.text
+                })
+            }
+        }
+    })
+}
+
+/* =========================================================
+   LIMPIAR MAPA
+========================================================= */
+function limpiarMapa() {
+
+    markers.forEach(m => m.setMap(null))
+    markers = []
+
+    cardsContainer.innerHTML = ""
+}
+
+/* =========================================================
+   ABRIR GOOGLE MAPS EXTERNO
+========================================================= */
+function verRuta(lat, lng) {
+
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`)
+}
+
+</script>
+
+<!-- =========================================================
+     SCRIPT GOOGLE MAPS
+========================================================= -->
+<script
+src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD02dyDDFGLmzpLgXIo0PYXohJjglqRGsU&libraries=places&callback=iniciarMapa"
+async
+defer>
 </script>
 
 </body>
