@@ -201,6 +201,7 @@ app.get("/home", async (req, res) => {
   });
 
 });
+
 // ==========================
 // EXPLORAR DESTINOS
 // ==========================
@@ -230,13 +231,84 @@ app.get("/explorar", async (req, res) => {
   }
 
 });
-app.get("/reserva",(req,res)=>{
-res.render("reserva")
-})
+
+// ==========================
+// RESERVA (CORREGIDO 🔥)
+// ==========================
+
+app.get("/reserva", (req, res) => {
+
+  if (!req.session.user) {
+    return res.redirect("/login");
+  }
+
+  res.render("reserva", {
+    lugar: req.query.nombre || "",
+    lat: req.query.lat || "",
+    lng: req.query.lng || ""
+  });
+
+});
+
+// ==========================
+// GUARDAR RESERVA
+// ==========================
+
+app.post("/guardar-reserva", async (req, res) => {
+
+  const { lugar, fecha_inicio, fecha_fin, lat, lng } = req.body;
+  const userId = req.session.user.id;
+
+  const hoy = new Date();
+  hoy.setHours(0,0,0,0);
+
+  const inicio = new Date(fecha_inicio);
+  const fin = new Date(fecha_fin);
+
+  if (inicio < hoy) {
+    return res.send("No puedes reservar fechas pasadas");
+  }
+
+  if (fin <= inicio) {
+    return res.send("Fecha fin inválida");
+  }
+
+  const dias = (fin - inicio) / (1000 * 60 * 60 * 24);
+
+  if (dias > 3) {
+    return res.send("Máximo 3 días");
+  }
+
+  const { error } = await supabase
+    .from("reservas")
+    .insert([
+      {
+        user_id: userId,
+        lugar: lugar,
+        lat: lat,
+        lng: lng,
+        fecha_inicio,
+        fecha_fin
+      }
+    ]);
+
+  if (error) {
+    console.log(error);
+    return res.send("Error: " + error.message);
+  }
+
+  res.send("✅ Reserva guardada correctamente");
+
+});
+
+// ==========================
+// OTRAS VISTAS
+// ==========================
 
 app.get("/itinerario",(req,res)=>{
 res.render("itinerario")
 })
+
 app.get("/perfil",(req,res)=>{
 res.render("perfil")
 })
@@ -244,6 +316,10 @@ res.render("perfil")
 app.get("/chatbot",(req,res)=>{
 res.render("chatbot")
 })
+
+// ==========================
+// HOME (SEGUNDA RUTA - LA DEJAMOS)
+// ==========================
 
 app.get("/home", async (req, res) => {
 
@@ -278,7 +354,6 @@ app.get("/home", async (req, res) => {
   });
 
 });
-
 
 // ==========================
 // LOGOUT
