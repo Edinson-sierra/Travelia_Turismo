@@ -42,7 +42,31 @@ cursor:pointer;
 <div class="container">
 
 <h2>Reservar</h2>
+<% if (msg === 'ok') { %>
+<div style="background:#22c55e;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
+✅ Reserva guardada correctamente
+<br><br>
+<a href="/home" style="color:white;">Ir al inicio</a>
+</div>
+<% } %>
 
+<% if (msg === 'fecha_error') { %>
+<div style="background:#ef4444;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
+❌ No puedes reservar fechas pasadas
+</div>
+<% } %>
+
+<% if (msg === 'max_dias') { %>
+<div style="background:#f59e0b;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
+⚠️ Máximo 3 días permitidos
+</div>
+<% } %>
+
+<% if (msg === 'fin_error') { %>
+<div style="background:#ef4444;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
+❌ Fecha final inválida
+</div>
+<% } %>
 <form action="/guardar-reserva" method="POST">
 
 <label>Lugar</label>
