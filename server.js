@@ -190,6 +190,7 @@ app.get("/home", async (req, res) => {
     .select("*");
 
   res.render("home", {
+    query: req.query,
     user: req.session.user,
     stats: {
       destinos: totalDestinos || 0,
@@ -233,7 +234,7 @@ app.get("/explorar", async (req, res) => {
 });
 
 // ==========================
-// RESERVA (CORREGIDO 🔥)
+// RESERVA (EDITADO)
 // ==========================
 
 app.get("/reserva", (req, res) => {
@@ -245,13 +246,14 @@ app.get("/reserva", (req, res) => {
   res.render("reserva", {
     lugar: req.query.nombre || "",
     lat: req.query.lat || "",
-    lng: req.query.lng || ""
+    lng: req.query.lng || "",
+    msg: req.query.msg || ""
   });
 
 });
 
 // ==========================
-// GUARDAR RESERVA
+// GUARDAR RESERVA (EDITADO 🔥)
 // ==========================
 
 app.post("/guardar-reserva", async (req, res) => {
@@ -266,17 +268,17 @@ app.post("/guardar-reserva", async (req, res) => {
   const fin = new Date(fecha_fin);
 
   if (inicio < hoy) {
-    return res.send("No puedes reservar fechas pasadas");
+    return res.redirect("/reserva?msg=fecha_error");
   }
 
   if (fin <= inicio) {
-    return res.send("Fecha fin inválida");
+    return res.redirect("/reserva?msg=fin_error");
   }
 
   const dias = (fin - inicio) / (1000 * 60 * 60 * 24);
 
   if (dias > 3) {
-    return res.send("Máximo 3 días");
+    return res.redirect("/reserva?msg=max_dias");
   }
 
   const { error } = await supabase
@@ -294,10 +296,38 @@ app.post("/guardar-reserva", async (req, res) => {
 
   if (error) {
     console.log(error);
-    return res.send("Error: " + error.message);
+    return res.redirect("/reserva?msg=error");
   }
 
-  res.send("✅ Reserva guardada correctamente");
+  return res.redirect("/reserva?msg=ok");
+
+});
+
+// ==========================
+// MIS RESERVAS (NUEVO 🔥)
+// ==========================
+
+app.get("/mis-reservas", async (req, res) => {
+
+  if (!req.session.user) {
+    return res.redirect("/login");
+  }
+
+  const userId = req.session.user.id;
+
+  const { data, error } = await supabase
+    .from("reservas")
+    .select("*")
+    .eq("user_id", userId);
+
+  if (error) {
+    console.log(error);
+    return res.send("Error cargando reservas");
+  }
+
+  res.render("mis-reservas", {
+    reservas: data || []
+  });
 
 });
 
@@ -318,7 +348,7 @@ res.render("chatbot")
 })
 
 // ==========================
-// HOME (SEGUNDA RUTA - LA DEJAMOS)
+// HOME (SEGUNDA RUTA)
 // ==========================
 
 app.get("/home", async (req, res) => {
@@ -344,6 +374,7 @@ app.get("/home", async (req, res) => {
     .eq("user_id", userId);
 
   res.render("home", {
+    query: req.query,
     user: req.session.user,
     stats: {
       destinos: totalDestinos || 0,
