@@ -73,6 +73,7 @@ font-size:28px;
 font-weight:bold;
 }
 
+
 /* CONTENIDO */
 .container{
 padding:0 80px 60px 80px;
@@ -173,6 +174,35 @@ cursor:pointer;
 Descubre tu próximo destino ✈️
 </div>
 
+<!-- MENSAJES 🔥 -->
+<% if (typeof query !== 'undefined') { %>
+
+  <% if (query.msg === 'ok') { %>
+    <div style="background:#22c55e;color:white;padding:12px;border-radius:10px;margin:20px 80px;">
+      ✅ Reserva guardada correctamente
+    </div>
+  <% } %>
+
+  <% if (query.msg === 'fecha_error') { %>
+    <div style="background:#ef4444;color:white;padding:12px;border-radius:10px;margin:20px 80px;">
+      ❌ No puedes reservar fechas pasadas
+    </div>
+  <% } %>
+
+  <% if (query.msg === 'max_dias') { %>
+    <div style="background:#f59e0b;color:white;padding:12px;border-radius:10px;margin:20px 80px;">
+      ⚠️ Máximo 3 días por reserva
+    </div>
+  <% } %>
+
+  <% if (query.msg === 'fin_error') { %>
+    <div style="background:#ef4444;color:white;padding:12px;border-radius:10px;margin:20px 80px;">
+      ❌ Fecha fin inválida
+    </div>
+  <% } %>
+
+<% } %>
+
 <div class="container">
 
 <div class="welcome">
@@ -185,10 +215,8 @@ Tu panel de viajes inteligente
 
 <!-- STATS -->
 <div class="cards">
-<div class="card">
-<h3>Destinos disponibles</h3>
-<p><%= stats?.destinos || 0 %></p>
-</div>
+
+<!-- ❌ ELIMINADO DESTINOS -->
 
 <div class="card">
 <h3>Reservas activas</h3>
@@ -204,6 +232,7 @@ Tu panel de viajes inteligente
 <h3>Recomendaciones</h3>
 <p>8</p>
 </div>
+
 </div>
 
 <!-- DESTINOS -->
@@ -225,7 +254,6 @@ Tu panel de viajes inteligente
 
 let mapFake
 
-/* INICIAR TODO */
 function iniciarHome(){
 
     console.log("INICIANDO HOME")
@@ -252,7 +280,6 @@ function iniciarHome(){
     })
 }
 
-/* CARGAR LUGARES */
 function cargarLugares(ubicacion){
 
     const service = new google.maps.places.PlacesService(mapFake)
@@ -280,7 +307,6 @@ function cargarLugares(ubicacion){
     })
 }
 
-/* CREAR CARD */
 function crearCard(lugar){
 
     const container = document.getElementById("destinosContainer")
@@ -314,7 +340,6 @@ function crearCard(lugar){
     container.appendChild(card)
 }
 
-/* RESERVAR */
 function reservar(nombre, lat, lng){
     alert("Reservaste: " + nombre)
    window.location.href = `/reserva?nombre=${encodeURIComponent(nombre)}&lat=${lat}&lng=${lng}`
@@ -322,15 +347,14 @@ function reservar(nombre, lat, lng){
 
 </script>
 
-<!-- IMPORTANTE: YA NO USAMOS callback -->
 <script
 src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD02dyDDFGLmzpLgXIo0PYXohJjglqRGsU&libraries=places"
 async defer>
 </script>
 
-<!-- EJECUTAR DESPUÉS DE CARGAR -->
 <script>
 window.onload = iniciarHome
 </script>
+
 </body>
 </html>
