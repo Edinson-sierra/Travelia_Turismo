@@ -2,145 +2,88 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Reservar Viaje</title>
+<title>Reserva</title>
 
 <style>
-
 body{
-margin:0;
-font-family:Arial;
-background:#f4f6f9;
-}
-
-.navbar{
-background:#0f172a;
-color:white;
-padding:15px 40px;
-font-size:20px;
-font-weight:bold;
+font-family:Segoe UI;
+background:#f4f6fb;
+padding:40px;
 }
 
 .container{
-padding:40px;
-display:flex;
-justify-content:center;
-}
-
-.card{
+max-width:400px;
+margin:auto;
 background:white;
-width:500px;
 padding:30px;
-border-radius:18px;
-box-shadow:0 10px 30px rgba(0,0,0,0.15);
+border-radius:12px;
+box-shadow:0 10px 30px rgba(0,0,0,0.1);
 }
 
-.card h2{
-margin-bottom:20px;
-}
-
-.form-group{
-margin-bottom:18px;
-}
-
-label{
-display:block;
-font-weight:bold;
-margin-bottom:6px;
-}
-
-input,select{
+input,button{
 width:100%;
-padding:12px;
+margin-top:10px;
+padding:10px;
 border-radius:8px;
-border:1px solid #ccc;
+border:1px solid #ddd;
 }
 
 button{
-margin-top:15px;
-width:100%;
-padding:14px;
-border:none;
-background:#0ea5e9;
+background:#6366f1;
 color:white;
-font-size:16px;
-border-radius:10px;
+border:none;
 cursor:pointer;
-transition:0.3s;
 }
-
-button:hover{
-background:#0284c7;
-}
-
-.links{
-margin-top:15px;
-text-align:center;
-}
-
-.links a{
-text-decoration:none;
-margin:0 10px;
-color:#0ea5e9;
-font-weight:bold;
-}
-
 </style>
+
 </head>
-
 <body>
-
-<div class="navbar">
-🌎 TravelAI - Reserva
-</div>
 
 <div class="container">
 
-<div class="card">
-
-<h2>Reservar Destino</h2>
-
-<div class="form-group">
-<label>Destino</label>
-<select>
-<option>Cartagena</option>
-<option>Santa Marta</option>
-<option>San Andrés</option>
-</select>
+<h2>Reservar</h2>
+<% if (msg === 'ok') { %>
+<div style="background:#22c55e;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
+✅ Reserva guardada correctamente
+<br><br>
+<a href="/home" style="color:white;">Ir al inicio</a>
 </div>
+<% } %>
 
-<div class="form-group">
-<label>Fecha de llegada</label>
-<input type="date">
+<% if (msg === 'fecha_error') { %>
+<div style="background:#ef4444;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
+❌ No puedes reservar fechas pasadas
 </div>
+<% } %>
 
-<div class="form-group">
-<label>Fecha de salida</label>
-<input type="date">
+<% if (msg === 'max_dias') { %>
+<div style="background:#f59e0b;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
+⚠️ Máximo 3 días permitidos
 </div>
+<% } %>
 
-<div class="form-group">
-<label>Personas</label>
-<input type="number" placeholder="Número de viajeros">
+<% if (msg === 'fin_error') { %>
+<div style="background:#ef4444;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
+❌ Fecha final inválida
 </div>
+<% } %>
+<form action="/guardar-reserva" method="POST">
 
-<div class="form-group">
-<label>Tipo de alojamiento</label>
-<select>
-<option>Hotel</option>
-<option>Hostal</option>
-<option>Resort</option>
-</select>
-</div>
+<label>Lugar</label>
+<input name="lugar" value="<%= lugar %>" readonly>
 
-<button>Confirmar Reserva</button>
+<input type="hidden" name="lat" value="<%= lat %>">
+<input type="hidden" name="lng" value="<%= lng %>">
 
-<div class="links">
-<a href="/explorar">Explorar</a>
-<a href="/itinerario">Itinerario</a>
-<a href="/chatbot">Chatbot</a>
-</div>
+<label>Fecha inicio</label>
+<input type="date" name="fecha_inicio" required>
 
-</div>
+<label>Fecha fin</label>
+<input type="date" name="fecha_fin" required>
+
+<button type="submit">Confirmar reserva</button>
+
+</form>
 
 </div>
 

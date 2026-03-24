@@ -211,6 +211,7 @@ app.get("/home", async (req, res) => {
     .select("*");
 
   res.render("home", {
+    query: req.query,
     user: req.session.user,
     stats: {
       destinos: totalDestinos || 0,
@@ -246,6 +247,120 @@ app.get("/explorar", async (req, res) => {
   }
 
 });
+
+// ==========================
+// RESERVA (EDITADO)
+// ==========================
+
+app.get("/reserva", (req, res) => {
+
+  if (!req.session.user) {
+    return res.redirect("/login");
+  }
+
+  res.render("reserva", {
+    lugar: req.query.nombre || "",
+    lat: req.query.lat || "",
+    lng: req.query.lng || "",
+    msg: req.query.msg || ""
+  });
+
+});
+
+// ==========================
+// GUARDAR RESERVA (EDITADO 🔥)
+// ==========================
+
+app.post("/guardar-reserva", async (req, res) => {
+
+  const { lugar, fecha_inicio, fecha_fin, lat, lng } = req.body;
+  const userId = req.session.user.id;
+
+  const hoy = new Date();
+  hoy.setHours(0,0,0,0);
+
+  const inicio = new Date(fecha_inicio);
+  const fin = new Date(fecha_fin);
+
+  if (inicio < hoy) {
+    return res.redirect("/reserva?msg=fecha_error");
+  }
+
+  if (fin <= inicio) {
+    return res.redirect("/reserva?msg=fin_error");
+  }
+
+  const dias = (fin - inicio) / (1000 * 60 * 60 * 24);
+
+  if (dias > 3) {
+    return res.redirect("/reserva?msg=max_dias");
+  }
+
+  const { error } = await supabase
+    .from("reservas")
+    .insert([
+      {
+        user_id: userId,
+        lugar: lugar,
+        lat: lat,
+        lng: lng,
+        fecha_inicio,
+        fecha_fin
+      }
+    ]);
+
+  if (error) {
+    console.log(error);
+    return res.redirect("/reserva?msg=error");
+  }
+
+  return res.redirect("/reserva?msg=ok");
+
+});
+
+// ==========================
+// MIS RESERVAS (NUEVO 🔥)
+// ==========================
+
+app.get("/mis-reservas", async (req, res) => {
+
+  if (!req.session.user) {
+    return res.redirect("/login");
+  }
+
+  const userId = req.session.user.id;
+
+  const { data, error } = await supabase
+    .from("reservas")
+    .select("*")
+    .eq("user_id", userId);
+
+  if (error) {
+    console.log(error);
+    return res.send("Error cargando reservas");
+  }
+
+  res.render("mis-reservas", {
+    reservas: data || []
+  });
+
+});
+
+// ==========================
+// OTRAS VISTAS
+// ==========================
+
+app.get("/itinerario",(req,res)=>{
+res.render("itinerario")
+})
+
+app.get("/perfil",(req,res)=>{
+res.render("perfil")
+})
+
+app.get("/chatbot",(req,res)=>{
+res.render("chatbot")
+})
 
 // ==========================
 // VISTAS
