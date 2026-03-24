@@ -2,441 +2,927 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-
-<!-- Título de la página -->
-<title>Explorar Destinos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explorar Destinos — TravelAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
+/* =============================================
+   VARIABLES Y RESET
+============================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ================================
-   ESTILOS GENERALES DEL SITIO
-================================ */
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f3f4f6;
+:root {
+  --ink:       #0f0e17;
+  --paper:     #fffcf5;
+  --accent:    #e8622a;
+  --accent2:   #2a7de8;
+  --muted:     #7a7585;
+  --border:    #e8e4dd;
+  --card-bg:   #ffffff;
+  --nav-h:     64px;
+  --panel-w:   400px;
+  --radius:    14px;
+  --shadow:    0 4px 24px rgba(15,14,23,.09);
+  --shadow-lg: 0 12px 40px rgba(15,14,23,.15);
 }
 
-/* Barra superior */
+html, body { height: 100%; overflow: hidden; font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); }
+
+/* =============================================
+   NAVBAR
+============================================= */
 .navbar {
-    background: #111827;
-    color: white;
-    padding: 15px 40px;
-    font-size: 18px;
-    font-weight: bold;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h);
+  background: var(--ink);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  box-shadow: 0 2px 20px rgba(0,0,0,.25);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: #fff;
+  letter-spacing: .5px;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 6px; }
+.nav-links a {
+  color: rgba(255,255,255,.65); font-size: 13.5px; font-weight: 500;
+  text-decoration: none; padding: 6px 14px; border-radius: 8px;
+  transition: all .2s;
+}
+.nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(255,255,255,.1); }
+.nav-links a.active { color: var(--accent); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.btn-back {
+  display: flex; align-items: center; gap: 6px;
+  color: rgba(255,255,255,.7); font-size: 13px; text-decoration: none;
+  border: 1px solid rgba(255,255,255,.15); padding: 6px 14px; border-radius: 8px;
+  transition: all .2s;
+}
+.btn-back:hover { color: #fff; border-color: rgba(255,255,255,.4); }
+
+/* =============================================
+   LAYOUT PRINCIPAL
+============================================= */
+.main-layout {
+  display: flex;
+  height: 100vh;
+  padding-top: var(--nav-h);
 }
 
-/* Contenedor principal */
-.container {
-    padding: 30px 60px;
-}
-
-/* Layout de dos columnas */
-.layout {
-    display: flex;
-    gap: 30px;
-}
-
-/* Panel izquierdo (cards) */
+/* =============================================
+   PANEL IZQUIERDO
+============================================= */
 .left-panel {
-    flex: 1;
-    max-width: 420px;
-    overflow-y: auto;
-    max-height: 650px;
+  width: var(--panel-w);
+  min-width: var(--panel-w);
+  height: 100%;
+  background: var(--paper);
+  border-right: 1.5px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
 }
 
-/* Panel derecho (mapa) */
-.right-panel {
-    flex: 2;
+/* Header del panel */
+.panel-header {
+  padding: 20px 20px 0;
+  flex-shrink: 0;
 }
-
-/* Contenedor del mapa */
-#map {
-    height: 650px;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+.panel-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700; color: var(--ink);
+  margin-bottom: 4px;
 }
-
-/* Tarjetas */
-.card {
-    background: white;
-    padding: 15px;
-    border-radius: 16px;
-    margin-bottom: 15px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.card:hover {
-    transform: translateY(-4px);
-}
-
-/* Imagen dentro del card */
-.card img {
-    width: 100%;
-    border-radius: 10px;
-    margin-bottom: 10px;
-}
+.panel-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
 
 /* Buscador */
-.search-box {
-    display: flex;
-    margin-bottom: 20px;
+.search-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+.search-wrap input {
+  width: 100%; padding: 11px 48px 11px 44px;
+  border: 1.5px solid var(--border); border-radius: 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  background: #fff; color: var(--ink);
+  transition: border-color .2s, box-shadow .2s;
+  outline: none;
+}
+.search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,98,42,.1); }
+.search-wrap input::placeholder { color: #bbb; }
+.search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); pointer-events: none;
+}
+.search-btn {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px; padding: 6px 14px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background .2s, transform .15s;
+}
+.search-btn:hover { background: #d4541e; transform: translateY(-50%) scale(1.03); }
+.search-btn:active { transform: translateY(-50%) scale(.97); }
+
+/* Filtros */
+.filters {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--border);
+}
+.filter-chip {
+  font-size: 12px; font-weight: 500; padding: 5px 12px;
+  border-radius: 20px; border: 1.5px solid var(--border);
+  background: #fff; color: var(--muted); cursor: pointer;
+  transition: all .18s;
+}
+.filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+.filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Stats bar */
+.stats-bar {
+  display: flex; gap: 16px; align-items: center;
+  padding: 10px 20px;
+  font-size: 12.5px; color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.stats-bar strong { color: var(--ink); }
+#resultCount { font-weight: 600; color: var(--accent); }
+
+/* Loading */
+.loading-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 20px; gap: 12px; color: var(--muted);
+}
+.spinner {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Cards container */
+.cards-scroll {
+  flex: 1; overflow-y: auto; padding: 16px 16px 24px;
+  scroll-behavior: smooth;
+}
+.cards-scroll::-webkit-scrollbar { width: 4px; }
+.cards-scroll::-webkit-scrollbar-track { background: transparent; }
+.cards-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Card */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+  animation: fadeUp .3s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(232,98,42,.25);
+}
+.card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(232,98,42,.12);
 }
 
-.search-box input {
-    flex: 1;
-    padding: 10px;
-    border-radius: 20px;
-    border: 1px solid #ccc;
+/* Imagen */
+.card-img-wrap {
+  position: relative; overflow: hidden; height: 150px;
+  background: linear-gradient(135deg, #e8e4dd, #d5d0c8);
+}
+.card-img-wrap img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .4s ease;
+}
+.card:hover .card-img-wrap img { transform: scale(1.06); }
+.card-img-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  background: linear-gradient(135deg, #f0ede8, #e8e4dd);
+}
+.card-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: rgba(15,14,23,.75); color: #fff;
+  font-size: 11px; font-weight: 600; padding: 3px 9px;
+  border-radius: 20px; backdrop-filter: blur(4px);
+}
+.card-rating {
+  position: absolute; bottom: 10px; left: 10px;
+  background: rgba(255,255,255,.9); color: var(--ink);
+  font-size: 12px; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; display: flex; align-items: center; gap: 4px;
+  backdrop-filter: blur(4px);
 }
 
-.search-box button {
-    margin-left: 10px;
-    padding: 10px 15px;
-    border: none;
-    background: #111827;
-    color: white;
-    border-radius: 10px;
-    cursor: pointer;
+/* Body card */
+.card-body { padding: 13px 14px 12px; }
+.card-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  margin-bottom: 4px; line-height: 1.3;
+}
+.card-address {
+  font-size: 12px; color: var(--muted);
+  display: flex; align-items: flex-start; gap: 5px;
+  margin-bottom: 8px; line-height: 1.4;
+}
+.card-address svg { flex-shrink: 0; margin-top: 1px; }
+.card-distance {
+  font-size: 12.5px; font-weight: 500;
+  color: var(--accent2);
+  display: flex; align-items: center; gap: 5px;
+  margin-bottom: 10px;
 }
 
+/* Botones card */
+.card-actions { display: flex; gap: 8px; }
+.btn-ruta {
+  flex: 1; padding: 8px 0; border: 1.5px solid var(--ink);
+  border-radius: 9px; font-size: 12.5px; font-weight: 600;
+  color: var(--ink); background: transparent; cursor: pointer;
+  transition: all .18s; display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.btn-ruta:hover { background: var(--ink); color: #fff; }
+.btn-reservar {
+  flex: 1; padding: 8px 0; border: none;
+  border-radius: 9px; font-size: 12.5px; font-weight: 600;
+  color: #fff; background: var(--accent); cursor: pointer;
+  transition: all .18s; display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.btn-reservar:hover { background: #d4541e; transform: scale(1.02); }
+
+/* Empty state */
+.empty-state {
+  text-align: center; padding: 40px 20px;
+  color: var(--muted);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state h3 { font-size: 16px; color: var(--ink); margin-bottom: 6px; }
+.empty-state p { font-size: 13px; line-height: 1.5; }
+
+/* =============================================
+   PANEL DERECHO — MAPA
+============================================= */
+.right-panel {
+  flex: 1; position: relative; overflow: hidden;
+}
+#map { width: 100%; height: 100%; }
+
+/* Banner chatbot */
+#banner-chat {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 10; white-space: nowrap;
+  background: rgba(255,252,245,.95); border: 1.5px solid var(--accent);
+  border-radius: 12px; padding: 10px 18px;
+  box-shadow: var(--shadow); font-size: 13.5px; font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  backdrop-filter: blur(8px);
+}
+#banner-chat a { color: var(--accent2); font-weight: 700; text-decoration: none; }
+
+/* Info panel (popup lateral en mapa) */
+.map-info-panel {
+  position: absolute; bottom: 24px; right: 24px; z-index: 10;
+  width: 280px; background: rgba(255,252,245,.97);
+  border-radius: var(--radius); border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-lg); padding: 16px;
+  display: none; backdrop-filter: blur(8px);
+  animation: slideIn .25s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.map-info-panel.visible { display: block; }
+.map-info-close {
+  position: absolute; top: 10px; right: 12px;
+  background: none; border: none; font-size: 18px; cursor: pointer; color: var(--muted);
+}
+.map-info-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 600; margin-bottom: 5px; padding-right: 20px;
+}
+.map-info-address { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+.map-info-stats { display: flex; gap: 12px; margin-bottom: 12px; }
+.map-stat { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.map-stat strong { color: var(--ink); }
+.btn-map-reservar {
+  width: 100%; padding: 9px; background: var(--accent);
+  color: #fff; border: none; border-radius: 9px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: background .18s;
+}
+.btn-map-reservar:hover { background: #d4541e; }
+
+/* Controles mapa */
+.map-controls {
+  position: absolute; top: 16px; left: 16px; z-index: 10;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.map-ctrl-btn {
+  background: rgba(255,252,245,.95); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 8px 14px; font-size: 12.5px; font-weight: 600;
+  color: var(--ink); cursor: pointer; transition: all .18s;
+  display: flex; align-items: center; gap: 6px;
+  box-shadow: var(--shadow); backdrop-filter: blur(6px);
+}
+.map-ctrl-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* =============================================
+   RESPONSIVE
+============================================= */
+@media (max-width: 768px) {
+  :root { --panel-w: 100vw; }
+  .main-layout { flex-direction: column; overflow: auto; height: auto; }
+  .left-panel { width: 100%; height: auto; max-height: 55vh; }
+  .right-panel { height: 45vh; }
+  html, body { overflow: auto; }
+}
 </style>
 </head>
-
 <body>
 
-<!-- ================================
-   NAVBAR
-================================ -->
-<div class="navbar">
-    🌎 TravelAI - Explorar
-</div>
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="var(--accent)"/>
+    </svg>
+    Travel<span>IA</span>
+  </div>
+  <div class="nav-links">
+    <a href="/home">Inicio</a>
+    <a href="/explorar" class="active">Explorar</a>
+    <a href="/itinerario">Itinerario</a>
+    <a href="/mis-reservas">Reservas</a>
+    <a href="/chatbot">Chat</a>
+  </div>
+  <div class="nav-right">
+    <a href="/home" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Volver
+    </a>
+  </div>
+</nav>
 
-<div class="container">
+<!-- LAYOUT PRINCIPAL -->
+<div class="main-layout">
 
-<h2>Explorar lugares turísticos</h2>
+  <!-- PANEL IZQUIERDO -->
+  <div class="left-panel">
+    <div class="panel-header">
+      <div class="panel-title">Explorar destinos</div>
+      <div class="panel-subtitle">Descubre los mejores lugares turísticos</div>
 
-<div class="layout">
+      <!-- Buscador -->
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input id="ciudad" type="text" placeholder="Buscar ciudad... (ej: Cartagena)" onkeydown="if(event.key==='Enter') buscarCiudad()">
+        <button class="search-btn" onclick="buscarCiudad()">Buscar</button>
+      </div>
 
-<!-- PANEL IZQUIERDO -->
-<div class="left-panel">
-
-    <!-- Buscador -->
-    <div class="search-box">
-        <input id="ciudad" placeholder="Buscar ciudad (Ej: Cartagena)">
-        <button onclick="buscarCiudad()">Buscar</button>
+      <!-- Filtros -->
+      <div class="filters">
+        <div class="filter-chip active" onclick="toggleFiltro(this, 'todos')">Todos</div>
+        <div class="filter-chip" onclick="toggleFiltro(this, 'museos')">🏛 Museos</div>
+        <div class="filter-chip" onclick="toggleFiltro(this, 'parques')">🌿 Parques</div>
+        <div class="filter-chip" onclick="toggleFiltro(this, 'playas')">🏖 Playas</div>
+        <div class="filter-chip" onclick="toggleFiltro(this, 'restaurantes')">🍽 Gastronomía</div>
+      </div>
     </div>
 
-    <!-- Contenedor de tarjetas -->
-    <div id="cardsContainer"></div>
+    <!-- Stats -->
+    <div class="stats-bar">
+      <span><strong id="resultCount">0</strong> lugares encontrados</span>
+      <span id="ciudadActual" style="margin-left:auto; font-style:italic;">—</span>
+    </div>
 
-</div>
+    <!-- Cards -->
+    <div class="cards-scroll" id="cardsContainer">
+      <div class="empty-state">
+        <div class="icon">🌍</div>
+        <h3>Busca tu destino</h3>
+        <p>Escribe el nombre de una ciudad para explorar sus lugares turísticos en el mapa.</p>
+      </div>
+    </div>
+  </div>
 
-<!-- PANEL DERECHO -->
-<div class="right-panel">
+  <!-- PANEL MAPA -->
+  <div class="right-panel">
     <div id="map"></div>
-</div>
 
-</div>
+    <!-- Banner chatbot -->
+    <div id="banner-chat" style="display:none"></div>
+
+    <!-- Controles -->
+    <div class="map-controls">
+      <button class="map-ctrl-btn" onclick="centrarEnUsuario()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+        Mi ubicación
+      </button>
+      <button class="map-ctrl-btn" onclick="limpiarRuta()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M6 6l1 14h10L18 6"/></svg>
+        Limpiar ruta
+      </button>
+    </div>
+
+    <!-- Info panel -->
+    <div class="map-info-panel" id="mapInfoPanel">
+      <button class="map-info-close" onclick="cerrarInfoPanel()">×</button>
+      <div class="map-info-name" id="infoPanelName"></div>
+      <div class="map-info-address" id="infoPanelAddress"></div>
+      <div class="map-info-stats">
+        <div class="map-stat" id="infoPanelRating"></div>
+        <div class="map-stat" id="infoPanelDist"></div>
+      </div>
+      <button class="btn-map-reservar" id="infoPanelReservar">🏨 Reservar este lugar</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
-
-/* =========================================================
+/* =============================================
    VARIABLES GLOBALES
-========================================================= */
-let map                     // Mapa principal
-let markers = []           // Lista de marcadores
-let directionsService      // Servicio de rutas
-let directionsRenderer     // Render de rutas
-let ubicacionUsuario = null // Ubicación actual usuario
-
+============================================= */
+let map, markers = [], directionsService, directionsRenderer
+let ubicacionUsuario = null
+let lugarActivo = null
+let filtroActivo = 'todos'
+let todosLugaresCargados = []
 const cardsContainer = document.getElementById("cardsContainer")
 
-/* =========================================================
-   INICIALIZAR MAPA
-   API: Google Maps JavaScript API
-========================================================= */
+/* =============================================
+   INIT MAPA
+============================================= */
 function iniciarMapa() {
+  map = new google.maps.Map(document.getElementById("map"), {
+    center: { lat: 4.711, lng: -74.072 },
+    zoom: 6,
+    styles: mapStyle(),
+    mapTypeControl: false,
+    streetViewControl: false,
+    fullscreenControl: false,
+    zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_CENTER }
+  })
 
-    // Crear mapa
-    map = new google.maps.Map(document.getElementById("map"), {
-        center: { lat: 20, lng: 0 },
-        zoom: 2
+  directionsService  = new google.maps.DirectionsService()
+  directionsRenderer = new google.maps.DirectionsRenderer({
+    map,
+    suppressMarkers: false,
+    polylineOptions: { strokeColor: "#e8622a", strokeWeight: 4, strokeOpacity: .85 }
+  })
+
+  // Obtener ubicación usuario
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      ubicacionUsuario = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+      new google.maps.Marker({
+        position: ubicacionUsuario, map,
+        icon: { url: "https://maps.google.com/mapfiles/ms/icons/blue-dot.png", scaledSize: new google.maps.Size(36, 36) },
+        title: "Tu ubicación"
+      })
     })
+  }
 
-    // Inicializar sistema de rutas
-    directionsService = new google.maps.DirectionsService()
-    directionsRenderer = new google.maps.DirectionsRenderer({
-        map: map
-    })
-
-    // Obtener ubicación del usuario
-    obtenerUbicacionUsuario()
+  // Buscar desde query param (chatbot)
+  const params = new URLSearchParams(window.location.search)
+  const buscar = params.get("buscar")
+  if (buscar) {
+    document.getElementById("ciudad").value = buscar
+    buscarCiudad()
+  }
 }
 
-/* =========================================================
+/* =============================================
    BUSCAR CIUDAD
-   API: Geocoding API
-========================================================= */
+============================================= */
 function buscarCiudad() {
+  const ciudad = document.getElementById("ciudad").value.trim()
+  if (!ciudad) return
 
-    const ciudad = document.getElementById("ciudad").value
+  mostrarCargando()
+  document.getElementById("ciudadActual").textContent = ciudad
 
-    if (!ciudad) return
-
-    const geocoder = new google.maps.Geocoder()
-
-    geocoder.geocode({ address: ciudad }, (results, status) => {
-
-        if (status === "OK") {
-
-            const location = results[0].geometry.location
-
-            map.setCenter(location)
-            map.setZoom(13)
-
-            cargarLugares(location)
-        }
-    })
+  const geocoder = new google.maps.Geocoder()
+  geocoder.geocode({ address: ciudad }, (results, status) => {
+    if (status !== "OK") {
+      mostrarVacio(`No encontramos "${ciudad}". Intenta con otro nombre.`)
+      return
+    }
+    const loc = results[0].geometry.location
+    map.setCenter(loc)
+    map.setZoom(13)
+    cargarTodosLugares(loc, ciudad)
+  })
 }
 
-/* =========================================================
-   OBTENER UBICACIÓN DEL USUARIO
-   API: Navigator Geolocation
-========================================================= */
-function obtenerUbicacionUsuario() {
+/* =============================================
+   CARGAR TODOS LOS LUGARES (múltiples búsquedas)
+============================================= */
+function cargarTodosLugares(ubicacion, nombreCiudad) {
+  limpiarMapa()
+  mostrarCargando()
+  todosLugaresCargados = []
 
-    navigator.geolocation.getCurrentPosition((pos) => {
+  const service = new google.maps.places.PlacesService(map)
+  const todosLugares = []
+  const idsVistosSet = new Set()
+  let peticionesPendientes = 0
 
-        ubicacionUsuario = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude
-        }
+  const queries = [
+    `atracciones turísticas ${nombreCiudad}`,
+    `museos ${nombreCiudad}`,
+    `parques y naturaleza ${nombreCiudad}`,
+    `monumentos históricos ${nombreCiudad}`,
+    `restaurantes típicos ${nombreCiudad}`,
+    `centros culturales ${nombreCiudad}`,
+    `playas ${nombreCiudad}`,
+    `vida nocturna ${nombreCiudad}`
+  ]
 
-        centrarMapa(ubicacionUsuario, 14)
-        crearMarcadorUsuario(ubicacionUsuario)
-        dibujarRadio(ubicacionUsuario)
-        cargarLugares(ubicacionUsuario)
-    })
-}
+  peticionesPendientes = queries.length
 
-/* =========================================================
-   CENTRAR MAPA
-========================================================= */
-function centrarMapa(ubicacion, zoom) {
-    map.setCenter(ubicacion)
-    map.setZoom(zoom)
-}
-
-/* =========================================================
-   MARCADOR USUARIO
-========================================================= */
-function crearMarcadorUsuario(ubicacion) {
-
-    new google.maps.Marker({
-        position: ubicacion,
-        map: map,
-        icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
-    })
-}
-
-/* =========================================================
-   RADIO DE BÚSQUEDA
-========================================================= */
-function dibujarRadio(ubicacion) {
-
-    const radio = new google.maps.Circle({
-        map: map,
-        center: ubicacion,
-        radius: 2000,
-        fillColor: "#ff5a5f",
-        fillOpacity: 0.2,
-        strokeColor: "#ff5a5f"
-    })
-
-    map.fitBounds(radio.getBounds())
-}
-
-/* =========================================================
-   CARGAR LUGARES
-   API: Google Places API
-========================================================= */
-function cargarLugares(ubicacion){
-
-    limpiarMapa()
-
-    const service = new google.maps.places.PlacesService(map)
-
+  queries.forEach(q => {
     service.textSearch({
-        location: ubicacion,
-        radius: 5000,
-        query: "lugares turísticos, puntos de interés, atracciones, centros históricos, museos, parques, playas, actividades al aire libre, centros comerciales, vida nocturna"
+      location: ubicacion,
+      radius: 15000,
+      query: q
     }, (results, status) => {
-
-        console.log("STATUS:", status)
-        console.log("RESULTS:", results)
-
-        if (status === google.maps.places.PlacesServiceStatus.OK) {
-
-            results.forEach(lugar => {
-                crearLugarUI(lugar)
-            })
-
-        } else {
-            cardsContainer.innerHTML = "<p>No se encontraron lugares</p>"
-        }
-    })
-}
-
-/* =========================================================
-   CREAR UI COMPLETA
-========================================================= */
-function crearLugarUI(lugar) {
-
-    const marker = crearMarcador(lugar)
-    crearCard(lugar)
-
-    const info = new google.maps.InfoWindow({
-        content: `<h3>${lugar.name}</h3>`
-    })
-
-    marker.addListener("click", () => {
-        info.open(map, marker)
-
-        if (ubicacionUsuario) {
-            trazarRuta(ubicacionUsuario, lugar.geometry.location)
-        }
-    })
-}
-
-/* =========================================================
-   CREAR MARCADOR
-========================================================= */
-function crearMarcador(lugar) {
-
-    const marker = new google.maps.Marker({
-        map: map,
-        position: lugar.geometry.location,
-        title: lugar.name
-    })
-
-    markers.push(marker)
-    return marker
-}
-
-/* =========================================================
-   CREAR CARD (CON DISTANCIA AUTOMÁTICA)
-========================================================= */
-function crearCard(lugar) {
-
-    const card = document.createElement("div")
-    card.classList.add("card")
-
-    const lat = lugar.geometry.location.lat()
-    const lng = lugar.geometry.location.lng()
-
-    const id = "info-" + lugar.place_id
-
-    // Obtener imagen si existe
-    let foto = ""
-    if (lugar.photos && lugar.photos.length > 0) {
-        foto = lugar.photos[0].getUrl({ maxWidth: 300 })
-    }
-
-    card.innerHTML = `
-        <img src="${foto}">
-        <h3>${lugar.name}</h3>
-        <p>${lugar.vicinity || "Ubicación no disponible"}</p>
-        <p id="${id}">Calculando distancia...</p>
-        <button onclick="verRuta(${lat}, ${lng})">Ver ruta</button>
-    `
-
-    cardsContainer.appendChild(card)
-
-    // Calcular distancia automáticamente
-    if (ubicacionUsuario) {
-
-        trazarRuta(ubicacionUsuario, { lat, lng }, (info) => {
-
-            const elemento = document.getElementById(id)
-
-            if (elemento) {
-                elemento.innerHTML = `🚗 ${info.distancia} | ⏱ ${info.duracion}`
-            }
+      if (status === google.maps.places.PlacesServiceStatus.OK && results) {
+        results.forEach(r => {
+          if (!idsVistosSet.has(r.place_id)) {
+            idsVistosSet.add(r.place_id)
+            todosLugares.push(r)
+          }
         })
+      }
+      peticionesPendientes--
+      if (peticionesPendientes === 0) {
+        todosLugaresCargados = todosLugares
+        renderizarLugares(aplicarFiltro(todosLugaresCargados))
+      }
+    })
+  })
+}
+
+/* =============================================
+   RENDERIZAR TODOS LOS LUGARES
+============================================= */
+function renderizarLugares(lugares) {
+  cardsContainer.innerHTML = ""
+  document.getElementById("resultCount").textContent = lugares.length
+
+  if (lugares.length === 0) {
+    mostrarVacio("No encontramos lugares turísticos aquí.")
+    return
+  }
+
+  // Ordenar por rating
+  lugares.sort((a, b) => (b.rating || 0) - (a.rating || 0))
+
+  lugares.forEach((lugar, i) => {
+    crearLugarUI(lugar, i)
+  })
+}
+
+/* =============================================
+   CREAR UI POR LUGAR
+============================================= */
+function crearLugarUI(lugar, index) {
+  const marker  = crearMarcador(lugar, index)
+  const card    = crearCard(lugar, marker, index)
+
+  const infoWin = new google.maps.InfoWindow({
+    content: `<div style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;max-width:180px;">${lugar.name}</div>`
+  })
+
+  marker.addListener("click", () => {
+    infoWin.open(map, marker)
+    activarCard(card, marker, lugar)
+    if (ubicacionUsuario) trazarRuta(ubicacionUsuario, lugar.geometry.location, null, true)
+    mostrarInfoPanel(lugar)
+  })
+}
+
+/* =============================================
+   CREAR MARCADOR
+============================================= */
+function crearMarcador(lugar, index) {
+  const marker = new google.maps.Marker({
+    map,
+    position: lugar.geometry.location,
+    title: lugar.name,
+    animation: google.maps.Animation.DROP,
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      scale: 9,
+      fillColor: "#e8622a",
+      fillOpacity: .9,
+      strokeColor: "#fff",
+      strokeWeight: 2
     }
-
-    // Evento click
-    card.addEventListener("click", () => {
-
-        centrarMapa({ lat, lng }, 15)
-
-        if (ubicacionUsuario) {
-            trazarRuta(ubicacionUsuario, { lat, lng })
-        }
-    })
+  })
+  markers.push(marker)
+  return marker
 }
 
-/* =========================================================
+/* =============================================
+   CREAR CARD
+============================================= */
+function crearCard(lugar, marker, index) {
+  const card = document.createElement("div")
+  card.className = "card"
+  card.style.animationDelay = Math.min(index * 0.04, 0.5) + "s"
+
+  const lat = lugar.geometry.location.lat()
+  const lng = lugar.geometry.location.lng()
+
+  const foto = lugar.photos?.length
+    ? lugar.photos[0].getUrl({ maxWidth: 400, maxHeight: 200 })
+    : null
+
+  const rating = lugar.rating ? `
+    <div class="card-rating">⭐ ${lugar.rating.toFixed(1)}</div>
+  ` : ""
+
+  const tipo = getTipo(lugar)
+
+  card.innerHTML = `
+    <div class="card-img-wrap">
+      ${foto
+        ? `<img src="${foto}" alt="${lugar.name}" loading="lazy">`
+        : `<div class="card-img-placeholder">${tipo.icon}</div>`}
+      <div class="card-badge">${tipo.label}</div>
+      ${rating}
+    </div>
+    <div class="card-body">
+      <div class="card-name">${lugar.name}</div>
+      <div class="card-address">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        ${lugar.formatted_address || lugar.vicinity || "Ubicación exacta en el mapa"}
+      </div>
+      <div class="card-distance" id="dist-${lugar.place_id}">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Calculando...
+      </div>
+      <div class="card-actions">
+        <button class="btn-ruta" onclick="event.stopPropagation(); verRuta(${lat}, ${lng})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="5 12 19 12"/><polyline points="12 5 19 12 12 19"/></svg>
+          Ver ruta
+        </button>
+        <button class="btn-reservar" onclick="event.stopPropagation(); reservar('${encodeURIComponent(lugar.name)}', ${lat}, ${lng})">
+          🏨 Reservar
+        </button>
+      </div>
+    </div>
+  `
+
+  cardsContainer.appendChild(card)
+
+  // Calcular distancia
+  if (ubicacionUsuario) {
+    trazarRuta(ubicacionUsuario, { lat, lng }, (info) => {
+      const el = document.getElementById("dist-" + lugar.place_id)
+      if (el) el.innerHTML = `
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        🚗 ${info.distancia} · ⏱ ${info.duracion}
+      `
+    }, false)
+  } else {
+    const el = document.getElementById("dist-" + lugar.place_id)
+    if (el) el.textContent = "Activa tu ubicación para ver distancias"
+  }
+
+  // Click en card → centrar mapa
+  card.addEventListener("click", () => {
+    activarCard(card, marker, lugar)
+    map.setCenter(lugar.geometry.location)
+    map.setZoom(16)
+    if (ubicacionUsuario) trazarRuta(ubicacionUsuario, { lat, lng }, null, true)
+    mostrarInfoPanel(lugar)
+  })
+
+  return card
+}
+
+/* =============================================
+   ACTIVAR CARD
+============================================= */
+function activarCard(card, marker, lugar) {
+  document.querySelectorAll(".card.active").forEach(c => c.classList.remove("active"))
+  card.classList.add("active")
+  card.scrollIntoView({ behavior: "smooth", block: "nearest" })
+
+  // Hacer el marker más grande cuando está activo
+  marker.setIcon({
+    path: google.maps.SymbolPath.CIRCLE,
+    scale: 13,
+    fillColor: "#e8622a",
+    fillOpacity: 1,
+    strokeColor: "#fff",
+    strokeWeight: 2.5
+  })
+}
+
+/* =============================================
+   MOSTRAR INFO PANEL
+============================================= */
+function mostrarInfoPanel(lugar) {
+  const panel   = document.getElementById("mapInfoPanel")
+  const lat     = lugar.geometry.location.lat()
+  const lng     = lugar.geometry.location.lng()
+
+  document.getElementById("infoPanelName").textContent    = lugar.name
+  document.getElementById("infoPanelAddress").textContent = lugar.formatted_address || lugar.vicinity || ""
+  document.getElementById("infoPanelRating").innerHTML    = lugar.rating ? `⭐ <strong>${lugar.rating.toFixed(1)}</strong>` : ""
+  document.getElementById("infoPanelReservar").onclick = () => reservar(encodeURIComponent(lugar.name), lat, lng)
+
+  panel.classList.add("visible")
+  lugarActivo = { lat, lng, nombre: lugar.name }
+}
+
+function cerrarInfoPanel() {
+  document.getElementById("mapInfoPanel").classList.remove("visible")
+}
+
+/* =============================================
    TRAZAR RUTA
-   API: Directions API
-========================================================= */
-function trazarRuta(origen, destino, callback) {
-
-    directionsService.route({
-        origin: origen,
-        destination: destino,
-        travelMode: google.maps.TravelMode.DRIVING
-    }, (result, status) => {
-
-        if (status === "OK") {
-
-            directionsRenderer.setDirections(result)
-
-            if (callback) {
-                const datos = result.routes[0].legs[0]
-
-                callback({
-                    distancia: datos.distance.text,
-                    duracion: datos.duration.text
-                })
-            }
-        }
-    })
+============================================= */
+function trazarRuta(origen, destino, callback, renderizar = false) {
+  directionsService.route({
+    origin: origen,
+    destination: destino,
+    travelMode: google.maps.TravelMode.DRIVING
+  }, (result, status) => {
+    if (status !== "OK") return
+    if (renderizar) directionsRenderer.setDirections(result)
+    if (callback) {
+      const leg = result.routes[0].legs[0]
+      callback({ distancia: leg.distance.text, duracion: leg.duration.text })
+    }
+  })
 }
 
-/* =========================================================
-   LIMPIAR MAPA
-========================================================= */
+/* =============================================
+   FUNCIONES HELPER
+============================================= */
 function limpiarMapa() {
+  markers.forEach(m => { m.setMap(null) })
+  markers = []
+  cardsContainer.innerHTML = ""
+  directionsRenderer.setDirections({ routes: [] })
+  cerrarInfoPanel()
+}
 
+function limpiarRuta() {
+  directionsRenderer.setDirections({ routes: [] })
+}
+
+function centrarEnUsuario() {
+  if (!ubicacionUsuario) {
+    alert("Activa la ubicación en tu navegador para usar esta función.")
+    return
+  }
+  map.setCenter(ubicacionUsuario)
+  map.setZoom(14)
+}
+
+function verRuta(lat, lng) {
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, "_blank")
+}
+
+function reservar(nombre, lat, lng) {
+  window.location.href = `/reserva?nombre=${nombre}&lat=${lat}&lng=${lng}`
+}
+
+function mostrarCargando() {
+  cardsContainer.innerHTML = `
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <span>Buscando lugares turísticos...</span>
+    </div>
+  `
+  document.getElementById("resultCount").textContent = "..."
+}
+
+function mostrarVacio(msg) {
+  cardsContainer.innerHTML = `
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      <h3>Sin resultados</h3>
+      <p>${msg}</p>
+    </div>
+  `
+  document.getElementById("resultCount").textContent = "0"
+}
+
+function toggleFiltro(chip, tipo) {
+  document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"))
+  chip.classList.add("active")
+  filtroActivo = tipo
+
+  if (todosLugaresCargados.length > 0) {
+    // Limpiar marcadores del mapa
     markers.forEach(m => m.setMap(null))
     markers = []
-
     cardsContainer.innerHTML = ""
+    directionsRenderer.setDirections({ routes: [] })
+    cerrarInfoPanel()
+
+    const filtrados = aplicarFiltro(todosLugaresCargados)
+    renderizarLugares(filtrados)
+  }
 }
 
-/* =========================================================
-   ABRIR GOOGLE MAPS EXTERNO
-========================================================= */
-function verRuta(lat, lng) {
+function aplicarFiltro(lugares) {
+  if (filtroActivo === 'todos') return lugares
 
-    window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`)
+  const mapaFiltros = {
+    museos:       ["museum", "art_gallery", "library"],
+    parques:      ["park", "natural_feature", "campground"],
+    playas:       ["beach", "natural_feature"],
+    restaurantes: ["restaurant", "cafe", "bar", "food", "bakery", "meal_takeaway"]
+  }
+
+  const tipos = mapaFiltros[filtroActivo] || []
+  return lugares.filter(l => {
+    const t = l.types || []
+    return tipos.some(tipo => t.includes(tipo))
+  })
 }
 
+function getTipo(lugar) {
+  const types = lugar.types || []
+  if (types.includes("museum"))      return { label: "Museo",      icon: "🏛" }
+  if (types.includes("park"))        return { label: "Parque",     icon: "🌿" }
+  if (types.includes("beach"))       return { label: "Playa",      icon: "🏖" }
+  if (types.includes("restaurant"))  return { label: "Gastronomía",icon: "🍽" }
+  if (types.includes("church"))      return { label: "Iglesia",    icon: "⛪" }
+  if (types.includes("zoo"))         return { label: "Zoo",        icon: "🦁" }
+  if (types.includes("shopping_mall"))return { label: "Centro Comercial", icon: "🛍" }
+  if (types.includes("bar") || types.includes("night_club")) return { label: "Nocturno", icon: "🌙" }
+  if (types.includes("art_gallery")) return { label: "Arte",       icon: "🎨" }
+  if (types.includes("aquarium"))    return { label: "Acuario",    icon: "🐠" }
+  return { label: "Turístico", icon: "📍" }
+}
+
+/* =============================================
+   DESDE CHATBOT
+============================================= */
+window.addEventListener("load", () => {
+  const params = new URLSearchParams(window.location.search)
+  const buscar = params.get("buscar")
+  if (buscar) {
+    const banner = document.getElementById("banner-chat")
+    banner.style.display = "flex"
+    banner.innerHTML = `🤖 TravelBot buscó: <strong>${buscar}</strong><a href="/chatbot">← Volver al chat</a>`
+  }
+})
+
+/* =============================================
+   ESTILOS MAPA
+============================================= */
+function mapStyle() {
+  return [
+    { elementType: "geometry", stylers: [{ color: "#f5f1eb" }] },
+    { elementType: "labels.text.fill", stylers: [{ color: "#3d3629" }] },
+    { elementType: "labels.text.stroke", stylers: [{ color: "#f5f1eb" }] },
+    { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#b36b3b" }] },
+    { featureType: "poi", elementType: "labels.text.fill", stylers: [{ color: "#7a6f62" }] },
+    { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#d9e8c5" }] },
+    { featureType: "road", elementType: "geometry", stylers: [{ color: "#fff8ef" }] },
+    { featureType: "road.arterial", elementType: "geometry", stylers: [{ color: "#f5ead8" }] },
+    { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#e8d5b0" }] },
+    { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#d4be90" }] },
+    { featureType: "transit", elementType: "geometry", stylers: [{ color: "#ede0cc" }] },
+    { featureType: "water", elementType: "geometry.fill", stylers: [{ color: "#b2d8e8" }] },
+    { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#5b8fa8" }] }
+  ]
+}
 </script>
 
-<!-- =========================================================
-     SCRIPT GOOGLE MAPS
-========================================================= -->
+<!-- GOOGLE MAPS API -->
 <script
-src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD02dyDDFGLmzpLgXIo0PYXohJjglqRGsU&libraries=places&callback=iniciarMapa"
-async
-defer>
+  src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD02dyDDFGLmzpLgXIo0PYXohJjglqRGsU&libraries=places&callback=iniciarMapa"
+  async defer>
 </script>
-
 </body>
 </html>

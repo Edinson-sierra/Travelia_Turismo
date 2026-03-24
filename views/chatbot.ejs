@@ -2,591 +2,830 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>TravelAI Chatbot</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelBot — TravelAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* =====================================================
-   VARIABLES Y RESET
-===================================================== */
-*{ box-sizing: border-box; margin: 0; padding: 0; }
-
-:root{
-    --bg:        #0f172a;
-    --surface:   #1e293b;
-    --surface2:  #273449;
-    --accent:    #38bdf8;
-    --accent2:   #818cf8;
-    --bot-bg:    #1e3a5f;
-    --user-bg:   #14532d;
-    --text:      #f1f5f9;
-    --muted:     #94a3b8;
-    --border:    rgba(255,255,255,0.07);
-    --radius:    16px;
+:root {
+  --ink:        #0f0e17;
+  --paper:      #fffcf5;
+  --surface:    #f5f1ea;
+  --accent:     #e8622a;
+  --accent2:    #2a7de8;
+  --green:      #16a34a;
+  --border:     #e8e4dd;
+  --muted:      #8a8490;
+  --bot-bubble: #ffffff;
+  --usr-bubble: #0f0e17;
+  --nav-h:      64px;
+  --radius:     18px;
+  --shadow:     0 4px 24px rgba(15,14,23,.08);
+  --shadow-lg:  0 12px 40px rgba(15,14,23,.14);
 }
 
-body{
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+html, body {
+  height: 100%; overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
 }
 
-/* =====================================================
-   NAVBAR
-===================================================== */
-.navbar{
-    background: rgba(15,23,42,0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 40px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 10;
+/* NAVBAR */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h);
+  background: var(--ink);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  box-shadow: 0 2px 20px rgba(0,0,0,.25);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 6px; }
+.nav-links a {
+  color: rgba(255,255,255,.6); font-size: 13.5px; font-weight: 500;
+  text-decoration: none; padding: 6px 14px; border-radius: 8px;
+  transition: all .2s;
+}
+.nav-links a:hover { color: #fff; background: rgba(255,255,255,.1); }
+.nav-links a.active { color: var(--accent); }
+.nav-badge {
+  background: var(--accent); color: #fff;
+  font-size: 11px; font-weight: 700; padding: 2px 7px;
+  border-radius: 10px; margin-left: 4px;
 }
 
-.navbar-icon{
-    width: 36px; height: 36px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
+/* LAYOUT */
+.chat-layout {
+  display: flex;
+  height: 100vh;
+  padding-top: var(--nav-h);
 }
 
-.navbar-title{
-    font-family: 'Syne', sans-serif;
-    font-size: 20px;
-    font-weight: 800;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+/* SIDEBAR */
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--paper);
+  border-right: 1.5px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-header {
+  padding: 20px 18px 14px;
+  border-bottom: 1.5px solid var(--border);
+}
+.sidebar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  margin-bottom: 3px;
+}
+.sidebar-sub { font-size: 12px; color: var(--muted); }
+
+.bot-profile {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1.5px solid var(--border);
+}
+.bot-avatar {
+  width: 42px; height: 42px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), #f59e42);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.bot-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.bot-status {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11.5px; color: var(--green);
+}
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.quick-section { padding: 14px 18px; border-bottom: 1.5px solid var(--border); }
+.quick-label {
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px;
+}
+.quick-btn {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; padding: 9px 12px; margin-bottom: 6px;
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 10px; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500; color: var(--ink);
+  cursor: pointer; transition: all .18s; text-align: left;
+}
+.quick-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.quick-btn .icon { font-size: 15px; }
+
+.stats-section { padding: 14px 18px; flex: 1; overflow-y: auto; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 12px 10px; text-align: center;
+}
+.stat-num { font-size: 22px; font-weight: 700; color: var(--accent); }
+.stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* CHAT MAIN */
+.chat-main {
+  flex: 1; display: flex; flex-direction: column;
+  overflow: hidden; position: relative;
 }
 
-.navbar-sub{
-    font-size: 12px;
-    color: var(--muted);
-    margin-left: auto;
+.chat-header {
+  padding: 16px 24px;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.chat-header-left { display: flex; align-items: center; gap: 12px; }
+.chat-header-avatar {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), #f59e42);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+}
+.chat-header-name { font-weight: 600; font-size: 15px; }
+.chat-header-status { font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 4px; }
+.btn-limpiar {
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  background: none; border: 1.5px solid var(--border);
+  padding: 6px 14px; border-radius: 8px; cursor: pointer;
+  transition: all .18s;
+}
+.btn-limpiar:hover { color: var(--accent); border-color: var(--accent); }
+
+/* MENSAJES */
+.messages-area {
+  flex: 1; overflow-y: auto; padding: 24px 24px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+  scroll-behavior: smooth;
+}
+.messages-area::-webkit-scrollbar { width: 4px; }
+.messages-area::-webkit-scrollbar-track { background: transparent; }
+.messages-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.date-divider {
+  text-align: center; font-size: 11.5px; color: var(--muted);
+  font-weight: 500; padding: 8px 0; letter-spacing: .4px;
 }
 
-/* =====================================================
-   LAYOUT PRINCIPAL
-===================================================== */
-.main{
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 30px 20px;
+.msg-row {
+  display: flex; align-items: flex-end; gap: 8px;
+  animation: fadeUp .25s ease both;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.msg-row.user { flex-direction: row-reverse; }
+
+.msg-avatar {
+  width: 28px; height: 28px; border-radius: 9px;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+.msg-row.bot  .msg-avatar { background: linear-gradient(135deg, var(--accent), #f59e42); }
+.msg-row.user .msg-avatar { background: var(--ink); color: #fff; font-weight: 700; font-size: 11px; }
+
+.bubble {
+  max-width: 68%; padding: 11px 15px;
+  border-radius: 18px; line-height: 1.55; font-size: 14px;
+}
+.msg-row.bot .bubble {
+  background: var(--bot-bubble);
+  border: 1.5px solid var(--border);
+  border-bottom-left-radius: 5px;
+  box-shadow: var(--shadow);
+}
+.msg-row.user .bubble {
+  background: var(--usr-bubble);
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+.bubble strong { font-weight: 600; }
+.bubble em { font-style: italic; opacity: .85; }
+
+.msg-time {
+  font-size: 10.5px; color: var(--muted);
+  padding: 0 4px; margin-bottom: 2px; flex-shrink: 0;
 }
 
-/* =====================================================
-   CHAT CONTAINER
-===================================================== */
-.chat-container{
-    width: 100%;
-    max-width: 780px;
-    background: var(--surface);
-    border-radius: 24px;
-    border: 1px solid var(--border);
-    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
-    display: flex;
-    flex-direction: column;
-    height: 580px;
-    overflow: hidden;
+/* TYPING */
+.typing-row { display: flex; align-items: flex-end; gap: 8px; }
+.typing-bubble {
+  background: var(--bot-bubble); border: 1.5px solid var(--border);
+  border-radius: 18px; border-bottom-left-radius: 5px;
+  padding: 12px 16px; display: flex; gap: 4px; align-items: center;
+  box-shadow: var(--shadow);
+}
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--muted);
+  animation: typingBounce 1.3s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: .15s; }
+.typing-dot:nth-child(3) { animation-delay: .3s; }
+@keyframes typingBounce {
+  0%,60%,100% { transform: translateY(0); opacity: .4; }
+  30%         { transform: translateY(-5px); opacity: 1; }
 }
 
-/* =====================================================
-   HEADER DEL CHAT
-===================================================== */
-.chat-header{
-    padding: 18px 22px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--surface2);
+/* CARD DESTINO */
+.card-destino {
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+  margin-top: 6px; max-width: 320px;
+  box-shadow: var(--shadow);
+  transition: transform .2s, box-shadow .2s;
 }
-
-.status-dot{
-    width: 8px; height: 8px;
-    background: #4ade80;
-    border-radius: 50%;
-    box-shadow: 0 0 8px #4ade80;
-    animation: pulse 2s infinite;
+.card-destino:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.card-destino-img {
+  position: relative; height: 140px; overflow: hidden;
+  background: linear-gradient(135deg, #e8e4dd, #d5d0c8);
 }
-
-@keyframes pulse{
-    0%,100%{ opacity:1; }
-    50%{ opacity:0.4; }
+.card-destino-img img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .4s;
 }
-
-.chat-header-info h3{
-    font-size: 14px;
-    font-weight: 600;
+.card-destino:hover .card-destino-img img { transform: scale(1.05); }
+.card-destino-img .no-foto {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
 }
-.chat-header-info p{
-    font-size: 12px;
-    color: var(--muted);
+.card-clima {
+  position: absolute; top: 9px; right: 9px;
+  background: rgba(255,252,245,.92); border-radius: 20px;
+  padding: 3px 10px; font-size: 12px; font-weight: 600;
+  color: var(--ink); backdrop-filter: blur(6px);
 }
-
-/* =====================================================
-   ÁREA DE MENSAJES
-===================================================== */
-.messages{
-    flex: 1;
-    padding: 24px 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    scroll-behavior: smooth;
+.card-destino-body { padding: 13px 14px 12px; }
+.card-destino-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  margin-bottom: 5px;
 }
-
-.messages::-webkit-scrollbar{ width: 4px; }
-.messages::-webkit-scrollbar-track{ background: transparent; }
-.messages::-webkit-scrollbar-thumb{ background: var(--border); border-radius: 4px; }
-
-/* =====================================================
-   MENSAJES
-===================================================== */
-.message{
-    max-width: 72%;
-    padding: 12px 16px;
-    border-radius: var(--radius);
-    font-size: 14px;
-    line-height: 1.6;
-    animation: fadeUp 0.25s ease;
-    white-space: pre-wrap;
-    word-break: break-word;
+.card-destino-addr {
+  font-size: 12px; color: var(--muted);
+  display: flex; align-items: flex-start; gap: 5px;
+  margin-bottom: 7px; line-height: 1.4;
 }
-
-@keyframes fadeUp{
-    from{ opacity:0; transform: translateY(8px); }
-    to{   opacity:1; transform: translateY(0); }
+.card-destino-rating {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 12.5px; color: var(--ink); font-weight: 600;
+  margin-bottom: 10px;
 }
-
-.bot{
-    background: var(--bot-bg);
-    border: 1px solid rgba(56,189,248,0.15);
-    border-bottom-left-radius: 4px;
-    align-self: flex-start;
+.stars { color: #f59e0b; }
+.reviews { font-weight: 400; color: var(--muted); font-size: 11.5px; }
+.card-destino-actions { display: flex; gap: 7px; }
+.btn-card-mapa {
+  flex: 1; padding: 8px 0; border: 1.5px solid var(--ink);
+  border-radius: 9px; font-size: 12.5px; font-weight: 600;
+  color: var(--ink); background: transparent; cursor: pointer;
+  text-align: center; text-decoration: none;
+  transition: all .18s; display: flex; align-items: center; justify-content: center; gap: 5px;
 }
-
-.user{
-    background: var(--user-bg);
-    border: 1px solid rgba(74,222,128,0.15);
-    border-bottom-right-radius: 4px;
-    align-self: flex-end;
+.btn-card-mapa:hover { background: var(--ink); color: #fff; }
+.btn-card-reservar {
+  flex: 1; padding: 8px 0; border: none;
+  border-radius: 9px; font-size: 12.5px; font-weight: 600;
+  color: #fff; background: var(--accent); cursor: pointer;
+  text-align: center; text-decoration: none;
+  transition: background .18s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
 }
+.btn-card-reservar:hover { background: #d4541e; }
 
-.message-label{
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    margin-bottom: 4px;
-    text-transform: uppercase;
+/* BUBBLE ACTIONS */
+.bubble-action {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px; padding: 8px 16px;
+  border-radius: 10px; font-size: 13px; font-weight: 600;
+  text-decoration: none; transition: all .18s;
 }
+.bubble-action.green { background: #dcfce7; color: var(--green); }
+.bubble-action.green:hover { background: var(--green); color: #fff; }
+.bubble-action.blue { background: #dbeafe; color: var(--accent2); }
+.bubble-action.blue:hover { background: var(--accent2); color: #fff; }
 
-.bot .message-label{ color: var(--accent); }
-.user .message-label{ color: #4ade80; }
-
-/* =====================================================
-   TYPING INDICATOR
-===================================================== */
-.typing-indicator{
-    display: flex;
-    gap: 5px;
-    align-items: center;
-    padding: 14px 18px;
-    background: var(--bot-bg);
-    border: 1px solid rgba(56,189,248,0.15);
-    border-radius: var(--radius);
-    border-bottom-left-radius: 4px;
-    align-self: flex-start;
-    animation: fadeUp 0.25s ease;
+/* HISTORIAL CARGANDO */
+.historial-loading {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; padding: 20px; color: var(--muted); font-size: 13px;
 }
-
-.typing-indicator span{
-    width: 7px; height: 7px;
-    background: var(--accent);
-    border-radius: 50%;
-    animation: bounce 1.2s infinite;
+.historial-loading .mini-spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin .6s linear infinite;
 }
-.typing-indicator span:nth-child(2){ animation-delay: 0.2s; }
-.typing-indicator span:nth-child(3){ animation-delay: 0.4s; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-@keyframes bounce{
-    0%,60%,100%{ transform: translateY(0); opacity: 0.4; }
-    30%{ transform: translateY(-6px); opacity: 1; }
+/* SUGERENCIAS */
+.suggestions-wrap {
+  padding: 10px 24px 0;
+  display: flex; gap: 7px; flex-wrap: wrap;
+  flex-shrink: 0;
 }
-
-/* =====================================================
-   INPUT AREA
-===================================================== */
-.input-area{
-    padding: 16px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    background: var(--surface2);
+.suggestion-chip {
+  font-size: 12.5px; font-weight: 500; padding: 6px 13px;
+  border-radius: 20px; border: 1.5px solid var(--border);
+  background: var(--paper); color: var(--ink); cursor: pointer;
+  transition: all .18s; white-space: nowrap;
 }
+.suggestion-chip:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-.input-area input{
-    flex: 1;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 16px;
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s;
+/* INPUT */
+.input-section {
+  padding: 12px 24px 20px;
+  background: var(--paper);
+  border-top: 1.5px solid var(--border);
+  flex-shrink: 0;
 }
-
-.input-area input::placeholder{ color: var(--muted); }
-.input-area input:focus{ border-color: var(--accent); }
-
-.btn-send{
-    width: 46px; height: 46px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border: none;
-    border-radius: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.15s, opacity 0.15s;
-    flex-shrink: 0;
+.input-wrap {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 6px 6px 6px 16px;
+  transition: border-color .2s, box-shadow .2s;
 }
-
-.btn-send:hover{ transform: scale(1.05); }
-.btn-send:active{ transform: scale(0.95); }
-.btn-send:disabled{ opacity: 0.4; cursor: not-allowed; }
-
-.btn-send svg{ width: 20px; height: 20px; fill: white; }
-
-/* =====================================================
-   SUGERENCIAS RÁPIDAS
-===================================================== */
-.suggestions{
-    display: flex;
-    gap: 8px;
-    padding: 0 16px 12px;
-    flex-wrap: wrap;
-    background: var(--surface2);
+.input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(232,98,42,.1);
 }
-
-.chip{
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 12px;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: 'DM Sans', sans-serif;
+.input-wrap input {
+  flex: 1; border: none; outline: none; background: transparent;
+  font-family: 'DM Sans', sans-serif; font-size: 14.5px; color: var(--ink);
+  padding: 6px 0;
 }
-
-.chip:hover{
-    border-color: var(--accent);
-    color: var(--accent);
-    background: rgba(56,189,248,0.08);
+.input-wrap input::placeholder { color: #bbb; }
+.btn-send {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--accent); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .18s, transform .15s; flex-shrink: 0;
 }
-
-/* =====================================================
-   NAVEGACIÓN INFERIOR
-===================================================== */
-.nav{
-    text-align: center;
-    padding: 20px;
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.nav a{
-    text-decoration: none;
-    color: var(--muted);
-    font-size: 13px;
-    padding: 8px 18px;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    transition: all 0.2s;
-}
-
-.nav a:hover{
-    color: var(--accent);
-    border-color: var(--accent);
-    background: rgba(56,189,248,0.08);
-}
-
+.btn-send:hover { background: #d4541e; transform: scale(1.05); }
+.btn-send:active { transform: scale(.95); }
+.btn-send:disabled { background: #f0cfc0; cursor: not-allowed; transform: none; }
+.btn-send svg { fill: #fff; }
+.input-hint { font-size: 11.5px; color: var(--muted); margin-top: 7px; text-align: center; }
 </style>
 </head>
-
 <body>
 
-<!-- =====================================================
-     NAVBAR
-===================================================== -->
-<div class="navbar">
-    <div class="navbar-icon">✈️</div>
-    <span class="navbar-title">TravelAI</span>
-    <span class="navbar-sub">Asistente turístico inteligente</span>
-</div>
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="var(--accent)"/>
+    </svg>
+    Travel<span>IA</span>
+  </div>
+  <div class="nav-links">
+    <a href="/home">Inicio</a>
+    <a href="/explorar">Explorar</a>
+    <a href="/itinerario">Itinerario</a>
+    <a href="/mis-reservas">Reservas</a>
+    <a href="/chatbot" class="active">Chat <span class="nav-badge">IA</span></a>
+  </div>
+  <div style="width:120px"></div>
+</nav>
 
-<!-- =====================================================
-     MAIN
-===================================================== -->
-<div class="main">
-<div class="chat-container">
+<!-- LAYOUT -->
+<div class="chat-layout">
 
-    <!-- HEADER -->
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Asistente de viajes</div>
+      <div class="sidebar-sub">Powered by TravelIA</div>
+    </div>
+
+    <div class="bot-profile">
+      <div class="bot-avatar">🤖</div>
+      <div>
+        <div class="bot-name">TravelBot</div>
+        <div class="bot-status">
+          <div class="status-dot"></div>
+          En línea ahora
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-section">
+      <div class="quick-label">Accesos rápidos</div>
+      <button class="quick-btn" onclick="enviarRapido('¿Cuáles son los mejores destinos en Colombia?')">
+        <span class="icon">🇨🇴</span> Destinos Colombia
+      </button>
+      <button class="quick-btn" onclick="enviarRapido('Muéstrame mis estadísticas de viaje')">
+        <span class="icon">📊</span> Mis estadísticas
+      </button>
+      <button class="quick-btn" onclick="enviarRapido('Quiero hacer una reserva')">
+        <span class="icon">🏨</span> Hacer reserva
+      </button>
+      <button class="quick-btn" onclick="enviarRapido('Ayúdame a crear un itinerario de viaje')">
+        <span class="icon">📅</span> Crear itinerario
+      </button>
+      <button class="quick-btn" onclick="enviarRapido('¿Cómo funciona TravelAI?')">
+        <span class="icon">💡</span> ¿Cómo funciona?
+      </button>
+    </div>
+
+    <div class="stats-section">
+      <div class="quick-label">Tu actividad</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-reservas">—</div><div class="stat-lbl">Reservas</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-itinerarios">—</div><div class="stat-lbl">Itinerarios</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-destinos">—</div><div class="stat-lbl">Destinos</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-dias">—</div><div class="stat-lbl">Días viajados</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CHAT PRINCIPAL -->
+  <main class="chat-main">
+
     <div class="chat-header">
-        <div class="status-dot"></div>
-        <div class="chat-header-info">
-            <h3>TravelAI Assistant</h3>
-            <p>En línea · Listo para ayudarte</p>
+      <div class="chat-header-left">
+        <div class="chat-header-avatar">🤖</div>
+        <div>
+          <div class="chat-header-name">TravelBot</div>
+          <div class="chat-header-status">
+            <div class="status-dot" style="width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block;animation:pulse 2s infinite"></div>
+            Listo para ayudarte
+          </div>
         </div>
+      </div>
+      <button class="btn-limpiar" onclick="limpiarChat()">🗑 Limpiar chat</button>
     </div>
 
-    <!-- MENSAJES -->
-    <div class="messages" id="messages">
-        <div class="message bot">
-            <div class="message-label">TravelAI</div>
-            Hola 👋 soy tu asistente turístico inteligente.
-¿A dónde quieres viajar hoy?
-        </div>
+    <!-- Mensajes -->
+    <div class="messages-area" id="messages">
+      <!-- El historial se carga aquí dinámicamente -->
     </div>
 
-    <!-- SUGERENCIAS -->
-    <div class="suggestions" id="suggestions">
-        <div class="chip" onclick="usarSugerencia(this)">🌎 Recomiéndame un destino</div>
-        <div class="chip" onclick="usarSugerencia(this)">🏖️ Playas en Colombia</div>
-        <div class="chip" onclick="usarSugerencia(this)">💰 Viajes económicos</div>
-        <div class="chip" onclick="usarSugerencia(this)">📅 Planear itinerario</div>
+    <!-- Chips de sugerencia -->
+    <div class="suggestions-wrap" id="suggestions" style="display:none">
+      <div class="suggestion-chip" onclick="enviarSugerencia(this)">🌴 Destinos de playa</div>
+      <div class="suggestion-chip" onclick="enviarSugerencia(this)">🏔 Aventura en montaña</div>
+      <div class="suggestion-chip" onclick="enviarSugerencia(this)">🗺 Explorar Cartagena</div>
+      <div class="suggestion-chip" onclick="enviarSugerencia(this)">📊 Ver mis estadísticas</div>
+      <div class="suggestion-chip" onclick="enviarSugerencia(this)">🏨 Hacer una reserva</div>
     </div>
 
-    <!-- INPUT -->
-    <div class="input-area">
-        <input id="inputMensaje" placeholder="Escribe tu mensaje..." autocomplete="off">
-        <button class="btn-send" id="btnEnviar" title="Enviar">
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-            </svg>
+    <!-- Input -->
+    <div class="input-section">
+      <div class="input-wrap">
+        <input id="inputMsg" placeholder="Escribe tu mensaje o pregunta..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviar()}">
+        <button class="btn-send" id="btnSend" onclick="enviar()">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
         </button>
+      </div>
+      <div class="input-hint">Presiona Enter para enviar · Escribe "explorar [ciudad]" para ver el mapa</div>
     </div>
 
-</div>
-</div>
-
-<!-- =====================================================
-     NAVEGACIÓN
-===================================================== -->
-<div class="nav">
-    <a href="/explorar">🌍 Explorar</a>
-    <a href="/reserva">🏨 Reservar</a>
-    <a href="/itinerario">📅 Itinerario</a>
+  </main>
 </div>
 
-<!-- =====================================================
-     SCRIPT
-===================================================== -->
 <script>
+/* =============================================
+   REFERENCIAS
+============================================= */
+const messagesDiv = document.getElementById("messages")
+const inputMsg    = document.getElementById("inputMsg")
+const btnSend     = document.getElementById("btnSend")
 
-/* =====================================================
-   CONFIGURACIÓN GENERAL
-===================================================== */
-
-// URL del backend (Groq)
-const API_URL = "/chat"
-
-// Referencias al DOM
-const inputEl       = document.getElementById("inputMensaje")
-const btnEnviar     = document.getElementById("btnEnviar")
-const messagesEl    = document.getElementById("messages")
-const suggestionsEl = document.getElementById("suggestions")
-
-// Historial de conversación para contexto con Groq
-const historial = []
-
-let typingDiv = null
-let enviando  = false
-
-/* =====================================================
-   EVENTOS
-===================================================== */
-btnEnviar.addEventListener("click", enviarMensaje)
-
-inputEl.addEventListener("keypress", (e) => {
-    if(e.key === "Enter") enviarMensaje()
-})
-
-/* =====================================================
-   SUGERENCIAS RÁPIDAS
-===================================================== */
-function usarSugerencia(chip){
-    inputEl.value = chip.textContent.replace(/^[^\w]+/, "").trim()
-    suggestionsEl.style.display = "none"
-    inputEl.focus()
-    enviarMensaje()
+/* =============================================
+   HELPERS
+============================================= */
+function horaActual() {
+  return new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
+}
+function scrollAbajo() {
+  messagesDiv.scrollTop = messagesDiv.scrollHeight
+}
+function formatText(txt) {
+  if (!txt) return ""
+  return txt
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g,     "<em>$1</em>")
+    .replace(/\n/g,            "<br>")
 }
 
-/* =====================================================
-   FUNCIÓN PRINCIPAL: ENVIAR MENSAJE
-===================================================== */
-async function enviarMensaje(){
-
-    // Evitar doble envío
-    if(enviando) return
-
-    const texto = inputEl.value.trim()
-    if(!texto) return
-
-    // Ocultar sugerencias
-    suggestionsEl.style.display = "none"
-
-    // Mostrar mensaje del usuario
-    agregarMensaje(texto, "user")
-    inputEl.value = ""
-
-    // =================================================
-    // 1. COMANDOS LOCALES (sin IA)
-    // =================================================
-    const respuestaLocal = procesarComando(texto)
-    if(respuestaLocal){
-        agregarMensaje(respuestaLocal, "bot")
-        return
-    }
-
-    // =================================================
-    // 2. IA (GROQ vía backend)
-    // =================================================
-    enviando = true
-    btnEnviar.disabled = true
-
-    historial.push({ role: "user", content: texto })
-
-    try{
-        mostrarTyping()
-
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ historial })
-        })
-
-        if(!res.ok) throw new Error(`HTTP ${res.status}`)
-
-        const data = await res.json()
-        quitarTyping()
-
-        const respuesta = data.respuesta || "No obtuve respuesta."
-        agregarMensaje(respuesta, "bot")
-
-        historial.push({ role: "assistant", content: respuesta })
-
-    }catch(error){
-    quitarTyping()
-
-    agregarMensaje(
-        "⚠️ Error conectando con IA. Revisa consola (F12).",
-        "bot"
-    )
-
-    console.error("ERROR DETALLADO:", error)
-
-    historial.pop()
-}finally{
-        enviando = false
-        btnEnviar.disabled = false
-        inputEl.focus()
-    }
+/* =============================================
+   CREAR FILAS DE MENSAJE
+============================================= */
+function agregarMensajeBot(html) {
+  const row = document.createElement("div")
+  row.className = "msg-row bot"
+  row.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="bubble">${html}</div>
+    <span class="msg-time">${horaActual()}</span>
+  `
+  messagesDiv.appendChild(row)
+  scrollAbajo()
+  return row
 }
 
-/* =====================================================
-   COMANDOS LOCALES
-===================================================== */
-function procesarComando(texto){
-
-    const t = texto.toLowerCase()
-
-    if(t.includes("explorar")){
-        setTimeout(() => window.location.href = "/explorar", 800)
-        return "Te llevo a explorar destinos 🌍"
-    }
-
-    if(t.includes("reservar")){
-        setTimeout(() => window.location.href = "/reserva", 800)
-        return "Vamos a la sección de reservas 🏨"
-    }
-
-    if(t.includes("itinerario")){
-        setTimeout(() => window.location.href = "/itinerario", 800)
-        return "Aquí puedes planear tu viaje 📅"
-    }
-
-    if(t.includes("ayuda") || t.includes("que puedes hacer")){
-        return `Puedo ayudarte con:\n\n🌍 Recomendaciones de viajes\n📍 Lugares turísticos\n🧭 Uso del sistema\n📅 Planificación de itinerarios\n💰 Opciones económicas\n\nSolo dime qué necesitas 😄`
-    }
-
-    return null
+function agregarMensajeUser(texto) {
+  // Escapar HTML para evitar XSS en burbujas del usuario
+  const safe = texto.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  const row = document.createElement("div")
+  row.className = "msg-row user"
+  row.innerHTML = `
+    <div class="msg-avatar">TÚ</div>
+    <div class="bubble">${safe}</div>
+    <span class="msg-time">${horaActual()}</span>
+  `
+  messagesDiv.appendChild(row)
+  scrollAbajo()
 }
 
-/* =====================================================
-   AGREGAR MENSAJE AL CHAT
-===================================================== */
-function agregarMensaje(texto, tipo){
-
-    const div = document.createElement("div")
-    div.classList.add("message", tipo)
-
-    const label = document.createElement("div")
-    label.classList.add("message-label")
-    label.textContent = tipo === "bot" ? "TravelAI" : "Tú"
-
-    div.appendChild(label)
-    div.appendChild(document.createTextNode(texto))
-
-    messagesEl.appendChild(div)
-    scrollAbajo()
-}
-
-/* =====================================================
+/* =============================================
    TYPING INDICATOR
-===================================================== */
-function mostrarTyping(){
-    typingDiv = document.createElement("div")
-    typingDiv.classList.add("typing-indicator")
-    typingDiv.innerHTML = "<span></span><span></span><span></span>"
-    messagesEl.appendChild(typingDiv)
-    scrollAbajo()
+============================================= */
+function mostrarTyping() {
+  const row = document.createElement("div")
+  row.className = "typing-row"
+  row.id = "typingRow"
+  row.innerHTML = `
+    <div class="msg-avatar" style="width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#f59e42);display:flex;align-items:center;justify-content:center;font-size:13px;">🤖</div>
+    <div class="typing-bubble">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  `
+  messagesDiv.appendChild(row)
+  scrollAbajo()
+}
+function quitarTyping() {
+  const t = document.getElementById("typingRow")
+  if (t) t.remove()
 }
 
-function quitarTyping(){
-    if(typingDiv){
-        typingDiv.remove()
-        typingDiv = null
+/* =============================================
+   CARD DE DESTINO
+============================================= */
+function mostrarCardDestino(d) {
+  const foto = d.fotoUrl
+    ? `<img src="${d.fotoUrl}" alt="${d.nombre}" onerror="this.parentElement.innerHTML='<div class=no-foto>🌍</div>'">`
+    : `<div class="no-foto">🌍</div>`
+
+  const clima = d.clima
+    ? `<div class="card-clima">${d.clima.descripcion} ${d.clima.temperatura}°C</div>`
+    : ""
+
+  const rating = d.rating
+    ? `<div class="card-destino-rating">
+        <span class="stars">${"★".repeat(Math.round(d.rating))}</span>
+        ${d.rating.toFixed(1)}
+        <span class="reviews">(${(d.totalReseñas||0).toLocaleString()} reseñas)</span>
+       </div>`
+    : ""
+
+  const card = document.createElement("div")
+  card.className = "card-destino"
+  card.innerHTML = `
+    <div class="card-destino-img">
+      ${foto}
+      ${clima}
+    </div>
+    <div class="card-destino-body">
+      <div class="card-destino-name">📍 ${d.nombre}</div>
+      <div class="card-destino-addr">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        ${d.direccion}
+      </div>
+      ${rating}
+      <div class="card-destino-actions">
+        <a class="btn-card-mapa" href="/explorar?buscar=${encodeURIComponent(d.nombre)}">
+          🗺 Ver en mapa
+        </a>
+        <a class="btn-card-reservar" href="/reserva?nombre=${encodeURIComponent(d.nombre)}&lat=${d.lat}&lng=${d.lng}">
+          🏨 Reservar
+        </a>
+      </div>
+    </div>
+  `
+
+  const wrap = document.createElement("div")
+  wrap.style.cssText = "display:flex;padding-left:36px;margin-top:4px;"
+  wrap.appendChild(card)
+  messagesDiv.appendChild(wrap)
+  scrollAbajo()
+}
+
+/* =============================================
+   MANEJAR ACCIONES DEL SERVIDOR
+============================================= */
+function manejarAccion(accion) {
+  if (!accion) return
+
+  setTimeout(() => {
+
+    if (accion.tipo === "INFO_DESTINO" && accion.datos) {
+      mostrarCardDestino(accion.datos)
+      return
     }
+
+    if (accion.tipo === "EXPLORAR_DESTINO") {
+      const a = document.createElement("a")
+      a.className = "bubble-action green"
+      a.href = `/explorar?buscar=${encodeURIComponent(accion.destino)}`
+      a.innerHTML = `🗺️ Ver <strong>${accion.destino}</strong> en el mapa →`
+      const wrap = document.createElement("div")
+      wrap.style.cssText = "display:flex;padding-left:36px;"
+      wrap.appendChild(a)
+      messagesDiv.appendChild(wrap)
+      scrollAbajo()
+      return
+    }
+
+    if (accion.tipo === "REDIRIGIR") {
+      const a = document.createElement("a")
+      a.className = "bubble-action blue"
+      a.href = accion.url
+      a.innerHTML = `Ir ahora →`
+      const wrap = document.createElement("div")
+      wrap.style.cssText = "display:flex;padding-left:36px;"
+      wrap.appendChild(a)
+      messagesDiv.appendChild(wrap)
+      scrollAbajo()
+      return
+    }
+
+    if (accion.tipo === "VER_ESTADISTICAS") {
+      cargarStats()
+    }
+
+  }, 350)
 }
 
-/* =====================================================
-   SCROLL AUTOMÁTICO
-===================================================== */
-function scrollAbajo(){
-    messagesEl.scrollTop = messagesEl.scrollHeight
+/* =============================================
+   CARGAR HISTORIAL DESDE SUPABASE AL ABRIR
+============================================= */
+async function cargarHistorialUI() {
+
+  // Mostrar spinner mientras carga
+  messagesDiv.innerHTML = `
+    <div class="historial-loading" id="loadingHistorial">
+      <div class="mini-spinner"></div>
+      Cargando conversación...
+    </div>
+  `
+
+  try {
+    const res  = await fetch("/api/chat/historial")
+    const data = await res.json()
+
+    messagesDiv.innerHTML = ""
+
+    if (!data || data.length === 0) {
+      // Sin historial → saludo inicial + chips
+      const divider = document.createElement("div")
+      divider.className = "date-divider"
+      divider.textContent = `Hoy · ${horaActual()}`
+      messagesDiv.appendChild(divider)
+
+      agregarMensajeBot(
+        `¡Hola! 👋 Soy <strong>TravelBot</strong>, tu asistente de viajes inteligente.<br><br>` +
+        `Puedo ayudarte a <strong>explorar destinos</strong>, crear <strong>itinerarios</strong>, ` +
+        `gestionar <strong>reservas</strong> y mucho más. ¿Por dónde empezamos? 🌍`
+      )
+
+      document.getElementById("suggestions").style.display = "flex"
+
+    } else {
+      // Mostrar divider con fecha
+      const divider = document.createElement("div")
+      divider.className = "date-divider"
+      divider.textContent = `Conversación anterior · ${data.length} mensajes`
+      messagesDiv.appendChild(divider)
+
+      // Renderizar cada mensaje del historial
+      data.forEach(msg => {
+        if (msg.role === "user") {
+          agregarMensajeUser(msg.content)
+        } else if (msg.role === "assistant") {
+          agregarMensajeBot(formatText(msg.content))
+        }
+      })
+
+      // Divider "ahora"
+      const ahora = document.createElement("div")
+      ahora.className = "date-divider"
+      ahora.textContent = `Ahora · ${horaActual()}`
+      messagesDiv.appendChild(ahora)
+    }
+
+  } catch (err) {
+    console.log("Error cargando historial:", err)
+    messagesDiv.innerHTML = ""
+    agregarMensajeBot("¡Hola! 👋 Soy <strong>TravelBot</strong>. ¿En qué te puedo ayudar hoy? 🌍")
+    document.getElementById("suggestions").style.display = "flex"
+  }
+
+  scrollAbajo()
 }
 
+/* =============================================
+   ENVIAR MENSAJE
+============================================= */
+async function enviar() {
+  const texto = inputMsg.value.trim()
+  if (!texto || btnSend.disabled) return
+
+  document.getElementById("suggestions").style.display = "none"
+
+  agregarMensajeUser(texto)
+  inputMsg.value = ""
+  btnSend.disabled = true
+  mostrarTyping()
+
+  try {
+    const res  = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensaje: texto })
+    })
+    const data = await res.json()
+    quitarTyping()
+    agregarMensajeBot(formatText(data.respuesta))
+    manejarAccion(data.accion)
+  } catch {
+    quitarTyping()
+    agregarMensajeBot("❌ Error conectando con el servidor. Intenta de nuevo.")
+  }
+
+  btnSend.disabled = false
+  inputMsg.focus()
+}
+
+function enviarRapido(texto) {
+  inputMsg.value = texto
+  enviar()
+}
+function enviarSugerencia(chip) {
+  enviarRapido(chip.textContent.trim())
+}
+
+/* =============================================
+   LIMPIAR CHAT (borra también en Supabase)
+============================================= */
+async function limpiarChat() {
+  if (!confirm("¿Borrar todo el historial de conversación?")) return
+
+  try {
+    await fetch("/api/chat/historial", { method: "DELETE" })
+  } catch { /* silencioso */ }
+
+  messagesDiv.innerHTML = ""
+
+  const divider = document.createElement("div")
+  divider.className = "date-divider"
+  divider.textContent = `Chat limpiado · ${horaActual()}`
+  messagesDiv.appendChild(divider)
+
+  agregarMensajeBot("¡Chat limpio! 🧹 ¿En qué puedo ayudarte ahora?")
+  document.getElementById("suggestions").style.display = "flex"
+}
+
+/* =============================================
+   CARGAR ESTADÍSTICAS
+============================================= */
+async function cargarStats() {
+  try {
+    const res  = await fetch("/api/reporte")
+    if (!res.ok) return
+    const data = await res.json()
+    document.getElementById("stat-reservas").textContent    = data.resumen.totalReservas    ?? "0"
+    document.getElementById("stat-itinerarios").textContent = data.resumen.totalItinerarios ?? "0"
+    document.getElementById("stat-destinos").textContent    = data.resumen.totalDestinos    ?? "0"
+    document.getElementById("stat-dias").textContent        = data.resumen.diasViajados     ?? "0"
+  } catch { /* silencioso */ }
+}
+
+/* =============================================
+   INIT
+============================================= */
+cargarHistorialUI()
+cargarStats()
 </script>
-
 </body>
 </html>

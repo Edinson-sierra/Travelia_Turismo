@@ -3,287 +3,147 @@
 <head>
 <meta charset="UTF-8">
 <title>Registro - TravelAI</title>
-
 <style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Arial, sans-serif; }
 
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Segoe UI', Arial, sans-serif;
+body {
+  height:100vh; display:flex; justify-content:center; align-items:center;
+  background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+  url("https://images.unsplash.com/photo-1501785888041-af3ef285b470");
+  background-size:cover; background-position:center; background-attachment:fixed;
 }
 
-/* FONDO */
-
-body{
-height:100vh;
-display:flex;
-justify-content:center;
-align-items:center;
-
-background:
-linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
-url("https://images.unsplash.com/photo-1501785888041-af3ef285b470");
-
-background-size:cover;
-background-position:center;
-background-attachment:fixed;
+.register-box {
+  width:400px; padding:45px; border-radius:20px;
+  background:rgba(255,255,255,0.1); backdrop-filter:blur(15px);
+  border:1px solid rgba(255,255,255,0.2);
+  box-shadow:0 20px 40px rgba(0,0,0,0.3);
+  text-align:center; animation:fadeUp 0.8s ease;
 }
 
-/* CAJA */
-
-.register-box{
-width:400px;
-padding:45px;
-border-radius:20px;
-background:rgba(255,255,255,0.1);
-backdrop-filter:blur(15px);
-border:1px solid rgba(255,255,255,0.2);
-box-shadow:0 20px 40px rgba(0,0,0,0.3);
-text-align:center;
-animation:fadeUp 0.8s ease;
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(40px); }
+  to   { opacity:1; transform:translateY(0); }
 }
 
-/* ANIMACIÓN */
-
-@keyframes fadeUp{
-from{
-opacity:0;
-transform:translateY(40px);
-}
-to{
-opacity:1;
-transform:translateY(0);
-}
+.tabs { display:flex; justify-content:space-around; margin-bottom:30px; font-weight:600; font-size:15px; }
+.tabs a { text-decoration:none; color:#ccc; padding-bottom:5px; position:relative; transition:0.3s; }
+.tabs a:hover { color:white; }
+.tabs .active { color:white; }
+.tabs .active::after {
+  content:""; position:absolute; width:100%; height:3px;
+  background:#ff5a5f; bottom:-6px; left:0; border-radius:5px;
 }
 
-/* TABS */
+.input-group { margin-bottom:20px; position:relative; }
+.input-group input {
+  width:100%; padding:13px; border-radius:12px; border:none;
+  outline:none; font-size:14px; background:rgba(255,255,255,0.9); transition:0.3s;
+}
+.input-group input:focus { transform:scale(1.02); box-shadow:0 5px 15px rgba(0,0,0,0.2); }
 
-.tabs{
-display:flex;
-justify-content:space-around;
-margin-bottom:30px;
-font-weight:600;
-font-size:15px;
+.toggle-password {
+  position:absolute; right:12px; top:50%;
+  transform:translateY(-50%); cursor:pointer; color:#555; font-size:14px;
 }
 
-.tabs a{
-text-decoration:none;
-color:#ccc;
-padding-bottom:5px;
-position:relative;
-transition:0.3s;
+.register-btn {
+  width:100%; padding:14px; border:none; border-radius:30px;
+  font-size:15px; font-weight:bold; color:white; cursor:pointer;
+  background:linear-gradient(135deg,#ff7e5f,#ff5a5f); transition:0.3s;
 }
+.register-btn:hover { transform:translateY(-3px) scale(1.03); box-shadow:0 10px 20px rgba(0,0,0,0.3); }
 
-.tabs a:hover{
-color:white;
+.divider {
+  margin:25px 0; display:flex; align-items:center; color:#ddd; font-size:13px;
 }
+.divider::before, .divider::after { content:""; flex:1; height:1px; background:#ddd; margin:0 10px; }
 
-.tabs .active{
-color:white;
+.social-login { display:flex; flex-direction:column; gap:10px; }
+.google-btn {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  padding:12px; border-radius:10px; text-decoration:none;
+  font-weight:600; background:white; color:#444; transition:0.3s;
 }
+.google-btn:hover { background:#f3f3f3; }
+.social-login img { width:18px; }
 
-.tabs .active::after{
-content:"";
-position:absolute;
-width:100%;
-height:3px;
-background:#ff5a5f;
-bottom:-6px;
-left:0;
-border-radius:5px;
+/* Mensaje de feedback */
+.msg-box {
+  padding:10px 15px; border-radius:10px;
+  margin-bottom:15px; font-size:13px; font-weight:600;
 }
-
-/* INPUTS */
-
-.input-group{
-margin-bottom:20px;
-position:relative;
-}
-
-.input-group input{
-width:100%;
-padding:13px;
-border-radius:12px;
-border:none;
-outline:none;
-font-size:14px;
-background:rgba(255,255,255,0.9);
-transition:0.3s;
-}
-
-.input-group input:focus{
-transform:scale(1.02);
-box-shadow:0 5px 15px rgba(0,0,0,0.2);
-}
-
-/* VER PASSWORD */
-
-.toggle-password{
-position:absolute;
-right:12px;
-top:50%;
-transform:translateY(-50%);
-cursor:pointer;
-color:#555;
-font-size:14px;
-}
-
-/* BOTON REGISTRO */
-
-.register-btn{
-width:100%;
-padding:14px;
-border:none;
-border-radius:30px;
-font-size:15px;
-font-weight:bold;
-color:white;
-cursor:pointer;
-background:linear-gradient(135deg,#ff7e5f,#ff5a5f);
-transition:0.3s;
-}
-
-.register-btn:hover{
-transform:translateY(-3px) scale(1.03);
-box-shadow:0 10px 20px rgba(0,0,0,0.3);
-}
-
-/* SEPARADOR */
-
-.divider{
-margin:25px 0;
-display:flex;
-align-items:center;
-color:#ddd;
-font-size:13px;
-}
-
-.divider::before,
-.divider::after{
-content:"";
-flex:1;
-height:1px;
-background:#ddd;
-margin:0 10px;
-}
-
-/* BOTONES SOCIALES */
-
-.social-login{
-display:flex;
-flex-direction:column;
-gap:10px;
-}
-
-.google-btn,
-.facebook-btn{
-
-display:flex;
-align-items:center;
-justify-content:center;
-gap:10px;
-
-padding:12px;
-
-border-radius:10px;
-
-text-decoration:none;
-
-font-weight:600;
-
-transition:0.3s;
-
-}
-
-.google-btn{
-background:white;
-color:#444;
-}
-
-.google-btn:hover{
-background:#f3f3f3;
-}
-
-.social-login img{
-width:18px;
-}
-
+.msg-error   { background:rgba(255,90,95,0.2);  color:#ff5a5f; }
+.msg-warning { background:rgba(255,200,0,0.2);  color:#b8860b; }
+.msg-success { background:rgba(0,200,100,0.2);  color:#00c864; }
 </style>
 </head>
 
 <body>
-
 <div class="register-box">
 
-<div class="tabs">
-<a href="/register" class="active">Regístrate</a>
-<a href="/login">Inicia sesión</a>
-</div>
+  <div class="tabs">
+    <a href="/register" class="active">Regístrate</a>
+    <a href="/login">Inicia sesión</a>
+  </div>
 
-<form action="/register" method="POST">
+  <!-- ✅ MENSAJES DE FEEDBACK -->
+  <% if (query && query.msg) { %>
+    <%
+      let texto = ""
+      let clase = "msg-error"
 
-<div class="input-group">
-<input 
-type="email"
-name="email"
-placeholder="Correo electrónico"
-required>
-</div>
+      if (query.msg === "campos_vacios") {
+        texto = "⚠️ Completa todos los campos"
+        clase = "msg-warning"
+      } else if (query.msg === "password_corta") {
+        texto = "⚠️ La contraseña debe tener mínimo 6 caracteres"
+        clase = "msg-warning"
+      } else if (query.msg === "error") {
+        texto = "❌ Error al registrar: " + (query.detalle || "Intenta de nuevo")
+        clase = "msg-error"
+      } else if (query.msg === "confirma_email") {
+        texto = "📧 Revisa tu correo para confirmar tu cuenta"
+        clase = "msg-success"
+      }
+    %>
+    <div class="msg-box <%= clase %>">
+      <%= texto %>
+    </div>
+  <% } %>
 
-<div class="input-group">
-<input
-type="password"
-id="password"
-name="password"
-placeholder="Contraseña"
-required>
+  <form action="/register" method="POST">
 
-<span
-class="toggle-password"
-onclick="togglePassword()">
-👁
-</span>
+    <div class="input-group">
+      <input type="email" name="email" placeholder="Correo electrónico" required>
+    </div>
 
-</div>
+    <div class="input-group">
+      <input type="password" id="password" name="password"
+             placeholder="Contraseña (mínimo 6 caracteres)" required>
+      <span class="toggle-password" onclick="togglePassword()">👁</span>
+    </div>
 
-<button type="submit" class="register-btn">
-Crear Cuenta
-</button>
+    <button type="submit" class="register-btn">Crear Cuenta</button>
 
-</form>
+  </form>
 
-<!-- SEPARADOR -->
+  <div class="divider">o registrarte con</div>
 
-<div class="divider">
-o registrarte con
-</div>
-
-<!-- LOGIN SOCIAL -->
-
-<div class="social-login">
-
-<a href="/auth/google" class="google-btn">
-<img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png">
-Registrarse con Google
-</a>
-</div>
+  <div class="social-login">
+    <a href="/auth/google" class="google-btn">
+      <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png">
+      Registrarse con Google
+    </a>
+  </div>
 
 </div>
 
 <script>
-
-function togglePassword(){
-
-const input = document.getElementById("password");
-
-input.type = input.type === "password"
-? "text"
-: "password";
-
+function togglePassword() {
+  const input = document.getElementById("password")
+  input.type = input.type === "password" ? "text" : "password"
 }
-
 </script>
-
 </body>
 </html>
