@@ -1,42 +1,70 @@
+/**
+ * ==========================================================
+ * TRAVELAI - BACKEND PRINCIPAL
+ * ==========================================================
+ * Tecnologías:
+ * - Express (servidor)
+ * - Supabase (auth + DB)
+ * - Groq (IA)
+ * - EJS (vistas)
+ * ==========================================================
+ */
+
+// ==========================
+// IMPORTACIONES
+// ==========================
 require("dotenv").config();
 
 const express = require("express");
 const path = require("path");
-const { createClient } = require("@supabase/supabase-js");
+const cors = require("cors");
 const session = require("express-session");
 
+const { createClient } = require("@supabase/supabase-js");
+const Groq = require("groq-sdk");
+
+// ==========================
+// INICIALIZACIÓN
+// ==========================
 const app = express();
 
-// ==========================
-// CONFIGURACIÓN
-// ==========================
+// Cliente IA (Groq)
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY
+});
 
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-
-app.use(session({
-  secret: "travelai_secret_key",
-  resave: false,
-  saveUninitialized: false
-}));
-
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
-app.use(express.static(path.join(__dirname, "public")));
-
-// ==========================
-// SUPABASE
-// ==========================
-
+// Cliente Supabase
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_ANON_KEY
 );
 
 // ==========================
-// LANDING
+// MIDDLEWARES
 // ==========================
+app.use(cors());
 
+// Parseo de datos
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+// Sesiones
+app.use(session({
+  secret: "travelai_secret_key",
+  resave: false,
+  saveUninitialized: false
+}));
+
+// Archivos estáticos (IMPORTANTE)
+app.use(express.static(path.join(__dirname, "public")));
+
+// Configuración EJS
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+// ==========================
+// RUTA LANDING
+// ==========================
 app.get("/", (req, res) => {
   res.render("landing");
 });
@@ -44,7 +72,6 @@ app.get("/", (req, res) => {
 // ==========================
 // LOGIN
 // ==========================
-
 app.get("/login", (req, res) => {
   res.render("login");
 });
@@ -62,19 +89,18 @@ app.post("/login", async (req, res) => {
     return res.send("Error al iniciar sesión: " + error.message);
   }
 
+  // Guardar sesión
   req.session.user = {
     id: data.user.id,
     email: data.user.email
   };
 
   res.redirect("/home");
-
 });
 
 // ==========================
-// GOOGLE LOGIN / REGISTRO
+// GOOGLE AUTH
 // ==========================
-
 app.get("/auth/google", async (req, res) => {
 
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -89,13 +115,11 @@ app.get("/auth/google", async (req, res) => {
   }
 
   res.redirect(data.url);
-
 });
 
 // ==========================
 // CALLBACK OAUTH
 // ==========================
-
 app.get("/auth/callback", async (req, res) => {
 
   try {
@@ -103,14 +127,13 @@ app.get("/auth/callback", async (req, res) => {
     const { code } = req.query;
 
     if (!code) {
-      console.log("❌ No llegó el code de OAuth");
+      console.log("❌ No llegó el code OAuth");
       return res.redirect("/login");
     }
 
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (error) {
-      console.log(error);
       return res.send("Error OAuth: " + error.message);
     }
 
@@ -137,7 +160,6 @@ app.get("/auth/callback", async (req, res) => {
 // ==========================
 // REGISTRO
 // ==========================
-
 app.get("/register", (req, res) => {
   res.render("register");
 });
@@ -156,13 +178,11 @@ app.post("/register", async (req, res) => {
   }
 
   res.redirect("/login");
-
 });
 
 // ==========================
 // HOME PROTEGIDO
 // ==========================
-
 app.get("/home", async (req, res) => {
 
   if (!req.session.user) {
@@ -171,6 +191,7 @@ app.get("/home", async (req, res) => {
 
   const userId = req.session.user.id;
 
+  // Estadísticas
   const { count: totalDestinos } = await supabase
     .from("destinos")
     .select("*", { count: "exact", head: true });
@@ -199,78 +220,106 @@ app.get("/home", async (req, res) => {
     },
     destinos: destinos || []
   });
-
 });
+
 // ==========================
 // EXPLORAR DESTINOS
 // ==========================
-
 app.get("/explorar", async (req, res) => {
 
   try {
 
-    const { data: destinos, error } = await supabase
+    const { data, error } = await supabase
       .from("destinos")
       .select("*");
 
     if (error) {
-      console.log(error);
       return res.send("Error cargando destinos");
     }
 
     res.render("explorar", {
-      destinos: destinos || []
+      destinos: data || []
     });
 
   } catch (err) {
+    res.send("Error en explorar");
+  }
 
-    console.log(err);
-    res.send("Error cargando explorar");
+});
+
+// ==========================
+// VISTAS
+// ==========================
+app.get("/reserva", (req, res) => res.render("reserva"));
+app.get("/itinerario", (req, res) => res.render("itinerario"));
+app.get("/perfil", (req, res) => res.render("perfil"));
+app.get("/chatbot", (req, res) => res.render("chatbot"));
+
+// ==========================
+// ENDPOINT IA (GROQ)
+// ==========================
+app.post("/chat", async (req, res) => {
+
+  try {
+
+    const { historial } = req.body;
+
+    if (!historial || !Array.isArray(historial)) {
+      return res.status(400).json({ error: "Historial inválido" });
+    }
+
+    const completion = await groq.chat.completions.create({
+      model: "llama3-8b-8192",
+      messages: [
+        {
+          role: "system",
+          content: "Eres TravelAI, asistente turístico experto. Responde en español."
+        },
+        ...historial
+      ],
+      temperature: 0.7,
+      max_tokens: 500
+    });
+
+    // 🔥 RESPUESTA SEGURA
+    const respuesta = completion?.choices?.[0]?.message?.content || "No hubo respuesta.";
+
+    res.json({ respuesta });
+
+  } catch (error) {
+
+    console.error("❌ ERROR GROQ:", error);
+
+    res.status(500).json({
+      error: "Error en IA",
+      detalle: error.message
+    });
 
   }
 
 });
-app.get("/reserva",(req,res)=>{
-res.render("reserva")
-})
-
-app.get("/itinerario",(req,res)=>{
-res.render("itinerario")
-})
-app.get("/perfil",(req,res)=>{
-res.render("perfil")
-})
-
-app.get("/chatbot",(req,res)=>{
-res.render("chatbot")
-})
 
 // ==========================
-// MAPA DE DESTINOS
+// MAPA
 // ==========================
-
 app.get("/mapa", async (req, res) => {
 
   try {
 
-    const { data: destinos, error } = await supabase
+    const { data, error } = await supabase
       .from("destinos")
       .select("*");
 
     if (error) {
-      console.log(error);
-      return res.send("Error cargando destinos");
+      return res.send("Error cargando mapa");
     }
 
     res.render("mapa", {
-      destinos: destinos || []
+      destinos: data || []
     });
 
   } catch (err) {
-
-    console.log(err);
-    res.send("Error cargando mapa");
-
+    res.send("Error en mapa");
   }
 
 });
@@ -278,7 +327,6 @@ app.get("/mapa", async (req, res) => {
 // ==========================
 // LOGOUT
 // ==========================
-
 app.get("/logout", async (req, res) => {
 
   await supabase.auth.signOut();
@@ -292,7 +340,6 @@ app.get("/logout", async (req, res) => {
 // ==========================
 // SERVIDOR
 // ==========================
-
 app.listen(3000, () => {
   console.log("🔥 TravelAI corriendo en http://localhost:3000");
 });

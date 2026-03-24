@@ -1,88 +1,333 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <title>TravelAI Chatbot</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
 <style>
 
+/* =====================================================
+   VARIABLES Y RESET
+===================================================== */
+*{ box-sizing: border-box; margin: 0; padding: 0; }
+
+:root{
+    --bg:        #0f172a;
+    --surface:   #1e293b;
+    --surface2:  #273449;
+    --accent:    #38bdf8;
+    --accent2:   #818cf8;
+    --bot-bg:    #1e3a5f;
+    --user-bg:   #14532d;
+    --text:      #f1f5f9;
+    --muted:     #94a3b8;
+    --border:    rgba(255,255,255,0.07);
+    --radius:    16px;
+}
+
 body{
-margin:0;
-font-family:Arial;
-background:#e2e8f0;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
+/* =====================================================
+   NAVBAR
+===================================================== */
 .navbar{
-background:#0f172a;
-color:white;
-padding:15px 40px;
-font-size:20px;
-font-weight:bold;
+    background: rgba(15,23,42,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
 }
 
+.navbar-icon{
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+}
+
+.navbar-title{
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.navbar-sub{
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+}
+
+/* =====================================================
+   LAYOUT PRINCIPAL
+===================================================== */
+.main{
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 20px;
+}
+
+/* =====================================================
+   CHAT CONTAINER
+===================================================== */
 .chat-container{
-max-width:800px;
-margin:40px auto;
-background:white;
-border-radius:18px;
-box-shadow:0 10px 30px rgba(0,0,0,0.15);
-display:flex;
-flex-direction:column;
-height:500px;
+    width: 100%;
+    max-width: 780px;
+    background: var(--surface);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    height: 580px;
+    overflow: hidden;
 }
 
+/* =====================================================
+   HEADER DEL CHAT
+===================================================== */
+.chat-header{
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface2);
+}
+
+.status-dot{
+    width: 8px; height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #4ade80;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse{
+    0%,100%{ opacity:1; }
+    50%{ opacity:0.4; }
+}
+
+.chat-header-info h3{
+    font-size: 14px;
+    font-weight: 600;
+}
+.chat-header-info p{
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* =====================================================
+   ÁREA DE MENSAJES
+===================================================== */
 .messages{
-flex:1;
-padding:20px;
-overflow-y:auto;
+    flex: 1;
+    padding: 24px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
 }
 
+.messages::-webkit-scrollbar{ width: 4px; }
+.messages::-webkit-scrollbar-track{ background: transparent; }
+.messages::-webkit-scrollbar-thumb{ background: var(--border); border-radius: 4px; }
+
+/* =====================================================
+   MENSAJES
+===================================================== */
 .message{
-margin-bottom:15px;
-padding:12px 16px;
-border-radius:12px;
-max-width:70%;
+    max-width: 72%;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.6;
+    animation: fadeUp 0.25s ease;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+@keyframes fadeUp{
+    from{ opacity:0; transform: translateY(8px); }
+    to{   opacity:1; transform: translateY(0); }
 }
 
 .bot{
-background:#e0f2fe;
+    background: var(--bot-bg);
+    border: 1px solid rgba(56,189,248,0.15);
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
 }
 
 .user{
-background:#d1fae5;
-margin-left:auto;
+    background: var(--user-bg);
+    border: 1px solid rgba(74,222,128,0.15);
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
 }
 
+.message-label{
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.bot .message-label{ color: var(--accent); }
+.user .message-label{ color: #4ade80; }
+
+/* =====================================================
+   TYPING INDICATOR
+===================================================== */
+.typing-indicator{
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding: 14px 18px;
+    background: var(--bot-bg);
+    border: 1px solid rgba(56,189,248,0.15);
+    border-radius: var(--radius);
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+    animation: fadeUp 0.25s ease;
+}
+
+.typing-indicator span{
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+}
+.typing-indicator span:nth-child(2){ animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3){ animation-delay: 0.4s; }
+
+@keyframes bounce{
+    0%,60%,100%{ transform: translateY(0); opacity: 0.4; }
+    30%{ transform: translateY(-6px); opacity: 1; }
+}
+
+/* =====================================================
+   INPUT AREA
+===================================================== */
 .input-area{
-display:flex;
-border-top:1px solid #ddd;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--surface2);
 }
 
-input{
-flex:1;
-padding:14px;
-border:none;
-outline:none;
+.input-area input{
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
 }
 
-button{
-padding:14px 20px;
-border:none;
-background:#0ea5e9;
-color:white;
-cursor:pointer;
+.input-area input::placeholder{ color: var(--muted); }
+.input-area input:focus{ border-color: var(--accent); }
+
+.btn-send{
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, opacity 0.15s;
+    flex-shrink: 0;
 }
 
+.btn-send:hover{ transform: scale(1.05); }
+.btn-send:active{ transform: scale(0.95); }
+.btn-send:disabled{ opacity: 0.4; cursor: not-allowed; }
+
+.btn-send svg{ width: 20px; height: 20px; fill: white; }
+
+/* =====================================================
+   SUGERENCIAS RÁPIDAS
+===================================================== */
+.suggestions{
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 12px;
+    flex-wrap: wrap;
+    background: var(--surface2);
+}
+
+.chip{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.chip:hover{
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(56,189,248,0.08);
+}
+
+/* =====================================================
+   NAVEGACIÓN INFERIOR
+===================================================== */
 .nav{
-text-align:center;
-margin-top:20px;
+    text-align: center;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .nav a{
-margin:0 10px;
-text-decoration:none;
-color:#0284c7;
-font-weight:bold;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    transition: all 0.2s;
+}
+
+.nav a:hover{
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(56,189,248,0.08);
 }
 
 </style>
@@ -90,40 +335,258 @@ font-weight:bold;
 
 <body>
 
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
 <div class="navbar">
-🤖 TravelAI Chatbot
+    <div class="navbar-icon">✈️</div>
+    <span class="navbar-title">TravelAI</span>
+    <span class="navbar-sub">Asistente turístico inteligente</span>
 </div>
 
+<!-- =====================================================
+     MAIN
+===================================================== -->
+<div class="main">
 <div class="chat-container">
 
-<div class="messages">
+    <!-- HEADER -->
+    <div class="chat-header">
+        <div class="status-dot"></div>
+        <div class="chat-header-info">
+            <h3>TravelAI Assistant</h3>
+            <p>En línea · Listo para ayudarte</p>
+        </div>
+    </div>
 
-<div class="message bot">
-Hola 👋 soy tu asistente turístico. ¿A dónde quieres viajar?
+    <!-- MENSAJES -->
+    <div class="messages" id="messages">
+        <div class="message bot">
+            <div class="message-label">TravelAI</div>
+            Hola 👋 soy tu asistente turístico inteligente.
+¿A dónde quieres viajar hoy?
+        </div>
+    </div>
+
+    <!-- SUGERENCIAS -->
+    <div class="suggestions" id="suggestions">
+        <div class="chip" onclick="usarSugerencia(this)">🌎 Recomiéndame un destino</div>
+        <div class="chip" onclick="usarSugerencia(this)">🏖️ Playas en Colombia</div>
+        <div class="chip" onclick="usarSugerencia(this)">💰 Viajes económicos</div>
+        <div class="chip" onclick="usarSugerencia(this)">📅 Planear itinerario</div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+        <input id="inputMensaje" placeholder="Escribe tu mensaje..." autocomplete="off">
+        <button class="btn-send" id="btnEnviar" title="Enviar">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+        </button>
+    </div>
+
+</div>
 </div>
 
-<div class="message user">
-Quiero viajar a Cartagena
-</div>
-
-<div class="message bot">
-Excelente elección 🌴 Cartagena tiene playas increíbles y un centro histórico hermoso.
-</div>
-
-</div>
-
-<div class="input-area">
-<input placeholder="Escribe tu mensaje...">
-<button>Enviar</button>
-</div>
-
-</div>
-
+<!-- =====================================================
+     NAVEGACIÓN
+===================================================== -->
 <div class="nav">
-<a href="/explorar">Explorar</a>
-<a href="/reserva">Reservar</a>
-<a href="/itinerario">Itinerario</a>
+    <a href="/explorar">🌍 Explorar</a>
+    <a href="/reserva">🏨 Reservar</a>
+    <a href="/itinerario">📅 Itinerario</a>
 </div>
+
+<!-- =====================================================
+     SCRIPT
+===================================================== -->
+<script>
+
+/* =====================================================
+   CONFIGURACIÓN GENERAL
+===================================================== */
+
+// URL del backend (Groq)
+const API_URL = "/chat"
+
+// Referencias al DOM
+const inputEl       = document.getElementById("inputMensaje")
+const btnEnviar     = document.getElementById("btnEnviar")
+const messagesEl    = document.getElementById("messages")
+const suggestionsEl = document.getElementById("suggestions")
+
+// Historial de conversación para contexto con Groq
+const historial = []
+
+let typingDiv = null
+let enviando  = false
+
+/* =====================================================
+   EVENTOS
+===================================================== */
+btnEnviar.addEventListener("click", enviarMensaje)
+
+inputEl.addEventListener("keypress", (e) => {
+    if(e.key === "Enter") enviarMensaje()
+})
+
+/* =====================================================
+   SUGERENCIAS RÁPIDAS
+===================================================== */
+function usarSugerencia(chip){
+    inputEl.value = chip.textContent.replace(/^[^\w]+/, "").trim()
+    suggestionsEl.style.display = "none"
+    inputEl.focus()
+    enviarMensaje()
+}
+
+/* =====================================================
+   FUNCIÓN PRINCIPAL: ENVIAR MENSAJE
+===================================================== */
+async function enviarMensaje(){
+
+    // Evitar doble envío
+    if(enviando) return
+
+    const texto = inputEl.value.trim()
+    if(!texto) return
+
+    // Ocultar sugerencias
+    suggestionsEl.style.display = "none"
+
+    // Mostrar mensaje del usuario
+    agregarMensaje(texto, "user")
+    inputEl.value = ""
+
+    // =================================================
+    // 1. COMANDOS LOCALES (sin IA)
+    // =================================================
+    const respuestaLocal = procesarComando(texto)
+    if(respuestaLocal){
+        agregarMensaje(respuestaLocal, "bot")
+        return
+    }
+
+    // =================================================
+    // 2. IA (GROQ vía backend)
+    // =================================================
+    enviando = true
+    btnEnviar.disabled = true
+
+    historial.push({ role: "user", content: texto })
+
+    try{
+        mostrarTyping()
+
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ historial })
+        })
+
+        if(!res.ok) throw new Error(`HTTP ${res.status}`)
+
+        const data = await res.json()
+        quitarTyping()
+
+        const respuesta = data.respuesta || "No obtuve respuesta."
+        agregarMensaje(respuesta, "bot")
+
+        historial.push({ role: "assistant", content: respuesta })
+
+    }catch(error){
+    quitarTyping()
+
+    agregarMensaje(
+        "⚠️ Error conectando con IA. Revisa consola (F12).",
+        "bot"
+    )
+
+    console.error("ERROR DETALLADO:", error)
+
+    historial.pop()
+}finally{
+        enviando = false
+        btnEnviar.disabled = false
+        inputEl.focus()
+    }
+}
+
+/* =====================================================
+   COMANDOS LOCALES
+===================================================== */
+function procesarComando(texto){
+
+    const t = texto.toLowerCase()
+
+    if(t.includes("explorar")){
+        setTimeout(() => window.location.href = "/explorar", 800)
+        return "Te llevo a explorar destinos 🌍"
+    }
+
+    if(t.includes("reservar")){
+        setTimeout(() => window.location.href = "/reserva", 800)
+        return "Vamos a la sección de reservas 🏨"
+    }
+
+    if(t.includes("itinerario")){
+        setTimeout(() => window.location.href = "/itinerario", 800)
+        return "Aquí puedes planear tu viaje 📅"
+    }
+
+    if(t.includes("ayuda") || t.includes("que puedes hacer")){
+        return `Puedo ayudarte con:\n\n🌍 Recomendaciones de viajes\n📍 Lugares turísticos\n🧭 Uso del sistema\n📅 Planificación de itinerarios\n💰 Opciones económicas\n\nSolo dime qué necesitas 😄`
+    }
+
+    return null
+}
+
+/* =====================================================
+   AGREGAR MENSAJE AL CHAT
+===================================================== */
+function agregarMensaje(texto, tipo){
+
+    const div = document.createElement("div")
+    div.classList.add("message", tipo)
+
+    const label = document.createElement("div")
+    label.classList.add("message-label")
+    label.textContent = tipo === "bot" ? "TravelAI" : "Tú"
+
+    div.appendChild(label)
+    div.appendChild(document.createTextNode(texto))
+
+    messagesEl.appendChild(div)
+    scrollAbajo()
+}
+
+/* =====================================================
+   TYPING INDICATOR
+===================================================== */
+function mostrarTyping(){
+    typingDiv = document.createElement("div")
+    typingDiv.classList.add("typing-indicator")
+    typingDiv.innerHTML = "<span></span><span></span><span></span>"
+    messagesEl.appendChild(typingDiv)
+    scrollAbajo()
+}
+
+function quitarTyping(){
+    if(typingDiv){
+        typingDiv.remove()
+        typingDiv = null
+    }
+}
+
+/* =====================================================
+   SCROLL AUTOMÁTICO
+===================================================== */
+function scrollAbajo(){
+    messagesEl.scrollTop = messagesEl.scrollHeight
+}
+
+</script>
 
 </body>
 </html>
