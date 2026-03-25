@@ -2,90 +2,233 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Reserva</title>
-
+<title>Reservas - TravelAI</title>
 <style>
-body{
-font-family:Segoe UI;
-background:#f4f6fb;
-padding:40px;
-}
-
-.container{
-max-width:400px;
-margin:auto;
-background:white;
-padding:30px;
-border-radius:12px;
-box-shadow:0 10px 30px rgba(0,0,0,0.1);
-}
-
-input,button{
-width:100%;
-margin-top:10px;
-padding:10px;
-border-radius:8px;
-border:1px solid #ddd;
-}
-
-button{
-background:#6366f1;
-color:white;
-border:none;
-cursor:pointer;
-}
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+body{ background:#f4f6fb; min-height:100vh; }
+.navbar{ background:#111827; display:flex; justify-content:space-between; align-items:center; padding:0 60px; height:64px; position:sticky; top:0; z-index:200; }
+.logo{ display:flex; align-items:center; gap:8px; font-size:20px; font-weight:bold; color:white; text-decoration:none; }
+.logo-icon{ color:#f97316; }
+.logo .ia{ color:#f97316; }
+.nav-center{ display:flex; gap:30px; align-items:center; position:absolute; left:50%; transform:translateX(-50%); }
+.nav-center a{ text-decoration:none; color:#d1d5db; font-size:15px; transition:color 0.2s; }
+.nav-center a:hover{ color:white; }
+.nav-right{ display:flex; align-items:center; }
+.logout-btn{ background:#ef4444; border:none; padding:8px 18px; color:white; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
+.page{ max-width:1100px; margin:0 auto; padding:40px 24px 80px; display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+.card{ background:white; border-radius:22px; box-shadow:0 8px 32px rgba(0,0,0,0.08); overflow:hidden; }
+.form-header{ background:linear-gradient(135deg,#0f0c29,#302b63,#24243e); padding:28px 32px; position:relative; overflow:hidden; }
+.form-header::before{ content:''; position:absolute; inset:0; background: radial-gradient(circle at 20% 60%, rgba(99,102,241,0.4) 0%, transparent 55%), radial-gradient(circle at 80% 30%, rgba(168,85,247,0.4) 0%, transparent 55%); }
+.form-header-content{ position:relative; z-index:1; }
+.form-header h2{ font-size:22px; font-weight:800; background:linear-gradient(90deg,#fff,#c4b5fd); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:4px; }
+.form-header p{ font-size:13px; color:#a5b4fc; }
+.form-body{ padding:28px 32px; }
+.lugar-badge{ background:linear-gradient(135deg,#ede9fe,#faf5ff); border:1.5px solid #c4b5fd; border-radius:14px; padding:16px 18px; margin-bottom:22px; display:flex; align-items:center; gap:12px; }
+.lugar-badge .icon{ width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#6366f1,#a855f7); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.lugar-badge .label{ font-size:11px; color:#7c3aed; font-weight:700; text-transform:uppercase; letter-spacing:.6px; }
+.lugar-badge .name{ font-size:16px; font-weight:800; color:#4c1d95; margin-top:3px; }
+.error-banner{ border-radius:12px; padding:13px 16px; font-size:14px; font-weight:600; margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+.error-banner.red{ background:#fef2f2; border:1px solid #fecaca; color:#dc2626; }
+.error-banner.yellow{ background:#fffbeb; border:1px solid #fde68a; color:#d97706; }
+.field{ margin-bottom:16px; }
+.field label{ display:block; font-size:13px; font-weight:700; color:#374151; margin-bottom:7px; }
+.field input{ width:100%; padding:13px 16px; border:1.5px solid #e5e7eb; border-radius:11px; font-size:15px; color:#111827; outline:none; transition:border-color 0.2s, box-shadow 0.2s; }
+.field input:focus{ border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,0.12); }
+.btn-submit{ width:100%; padding:14px; background:linear-gradient(135deg,#6366f1,#a855f7); color:white; border:none; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; margin-top:8px; transition:opacity 0.2s; }
+.btn-submit:hover{ opacity:0.88; }
+.back-link{ display:block; text-align:center; margin-top:14px; font-size:14px; color:#9ca3af; text-decoration:none; }
+.back-link:hover{ color:#6366f1; }
+.success-screen{ padding:48px 32px; text-align:center; }
+.success-icon{ width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,#22c55e,#16a34a); display:flex; align-items:center; justify-content:center; font-size:36px; margin:0 auto 20px; box-shadow:0 8px 24px rgba(34,197,94,0.3); animation:pop 0.4s cubic-bezier(.175,.885,.32,1.275); }
+@keyframes pop{ from{ transform:scale(0); opacity:0; } to{ transform:scale(1); opacity:1; } }
+.success-screen h2{ font-size:24px; font-weight:800; color:#111827; margin-bottom:8px; }
+.success-screen p{ font-size:15px; color:#6b7280; line-height:1.6; margin-bottom:20px; }
+.success-info{ background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px 20px; margin-bottom:16px; text-align:left; }
+.success-info div{ font-size:14px; color:#374151; }
+.success-info strong{ color:#111827; }
+.countdown{ font-size:13px; color:#9ca3af; margin-bottom:16px; }
+.btn-home{ width:100%; padding:14px; background:linear-gradient(135deg,#6366f1,#a855f7); color:white; border:none; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; }
+.reservas-header{ padding:24px 28px 20px; border-bottom:1px solid #f3f4f6; }
+.reservas-header h2{ font-size:18px; font-weight:800; color:#111827; }
+.reservas-header p{ font-size:13px; color:#9ca3af; margin-top:3px; }
+.reservas-list{ padding:8px 28px 24px; max-height:560px; overflow-y:auto; }
+.reservas-list::-webkit-scrollbar{ width:4px; }
+.reservas-list::-webkit-scrollbar-thumb{ background:#e5e7eb; border-radius:4px; }
+.reserva-item{ display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid #f9fafb; transition:opacity 0.3s, transform 0.3s; }
+.reserva-item:last-child{ border-bottom:none; }
+.reserva-dot{ width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.reserva-dot.activa{ background:#ede9fe; }
+.reserva-dot.pasada{ background:#f3f4f6; }
+.reserva-info{ flex:1; min-width:0; }
+.reserva-lugar{ font-size:14px; font-weight:700; color:#111827; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.reserva-fechas{ font-size:12px; color:#9ca3af; margin-top:3px; }
+.reserva-right{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
+.badge{ font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; letter-spacing:.3px; text-transform:uppercase; }
+.badge.activa{ background:#ede9fe; color:#7c3aed; }
+.badge.pasada{ background:#f3f4f6; color:#9ca3af; }
+.btn-cancel-reserva{ background:none; border:1px solid #fecaca; color:#ef4444; font-size:11px; font-weight:600; padding:4px 10px; border-radius:8px; cursor:pointer; transition:all 0.2s; }
+.btn-cancel-reserva:hover{ background:#fef2f2; }
+.empty-state{ text-align:center; padding:40px 20px; color:#9ca3af; }
+.empty-state .empty-icon{ font-size:40px; margin-bottom:12px; }
+.empty-state p{ font-size:14px; line-height:1.7; }
+.loading-overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(5px); z-index:999; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+.loading-overlay.show{ display:flex; }
+.spinner{ width:52px; height:52px; border:4px solid rgba(255,255,255,0.2); border-top:4px solid white; border-radius:50%; animation:spin 0.8s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.loading-text{ color:white; font-size:16px; font-weight:600; }
+.modal-overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); z-index:998; align-items:center; justify-content:center; }
+.modal-overlay.show{ display:flex; }
+.modal{ background:white; border-radius:22px; padding:36px 32px; max-width:380px; width:90%; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.2); animation:slideUp 0.25s ease; }
+@keyframes slideUp{ from{ opacity:0; transform:translateY(24px); } to{ opacity:1; transform:translateY(0); } }
+.modal-icon{ font-size:44px; margin-bottom:14px; }
+.modal h3{ font-size:20px; font-weight:800; color:#111827; margin-bottom:8px; }
+.modal p{ font-size:14px; color:#6b7280; line-height:1.6; margin-bottom:22px; }
+.modal-lugar-name{ font-weight:700; color:#ef4444; }
+.modal-btns{ display:flex; gap:10px; }
+.btn-modal-back{ flex:1; padding:12px; border-radius:10px; border:1px solid #e5e7eb; background:white; color:#374151; font-size:14px; font-weight:600; cursor:pointer; }
+.btn-modal-del{ flex:1; padding:12px; border-radius:10px; border:none; background:#ef4444; color:white; font-size:14px; font-weight:700; cursor:pointer; }
+.btn-modal-del:hover{ background:#dc2626; }
+@media(max-width:768px){ .page{ grid-template-columns:1fr; } .navbar{ padding:0 20px; } .nav-center{ display:none; } }
 </style>
-
 </head>
 <body>
 
-<div class="container">
-
-<h2>Reservar</h2>
-<% if (msg === 'ok') { %>
-<div style="background:#22c55e;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
-✅ Reserva guardada correctamente
-<br><br>
-<a href="/home" style="color:white;">Ir al inicio</a>
-</div>
-<% } %>
-
-<% if (msg === 'fecha_error') { %>
-<div style="background:#ef4444;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
-❌ No puedes reservar fechas pasadas
-</div>
-<% } %>
-
-<% if (msg === 'max_dias') { %>
-<div style="background:#f59e0b;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
-⚠️ Máximo 3 días permitidos
-</div>
-<% } %>
-
-<% if (msg === 'fin_error') { %>
-<div style="background:#ef4444;color:white;padding:15px;border-radius:10px;margin-bottom:20px;">
-❌ Fecha final inválida
-</div>
-<% } %>
-<form action="/guardar-reserva" method="POST">
-
-<label>Lugar</label>
-<input name="lugar" value="<%= lugar %>" readonly>
-
-<input type="hidden" name="lat" value="<%= lat %>">
-<input type="hidden" name="lng" value="<%= lng %>">
-
-<label>Fecha inicio</label>
-<input type="date" name="fecha_inicio" required>
-
-<label>Fecha fin</label>
-<input type="date" name="fecha_fin" required>
-
-<button type="submit">Confirmar reserva</button>
-
-</form>
-
+<div class="navbar">
+  <a class="logo" href="/home"><span class="logo-icon">📍</span><span>Travel <span class="ia">IA</span></span></a>
+  <div class="nav-center">
+    <a href="/home">Inicio</a><a href="/explorar">Explorar</a>
+    <a href="/itinerario">Itinerario</a><a href="/reserva">Reservas</a><a href="/chatbot">Chat</a>
+  </div>
+  <div class="nav-right"><form action="/logout" method="GET"><button class="logout-btn">Salir</button></form></div>
 </div>
 
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Procesando...</div>
+</div>
+
+<div class="modal-overlay" id="modalCancelar">
+  <div class="modal">
+    <div class="modal-icon">🗑️</div>
+    <h3>¿Cancelar reserva?</h3>
+    <p>Estás a punto de cancelar la reserva en <span class="modal-lugar-name" id="cancelNombre"></span>. Esta acción no se puede deshacer.</p>
+    <div class="modal-btns">
+      <button class="btn-modal-back" onclick="cerrarModal()">Volver</button>
+      <button class="btn-modal-del" onclick="ejecutarCancelacion()">Sí, cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="card">
+    <% if (msg === 'ok') { %>
+    <div class="success-screen">
+      <div class="success-icon">✅</div>
+      <h2>¡Reserva exitosa!</h2>
+      <p>Tu reserva fue guardada correctamente. ¡Prepárate para una gran aventura!</p>
+      <div class="success-info"><div>📍 <strong>Destino:</strong> <%= lugar %></div></div>
+      <div class="countdown" id="countdown">Redirigiendo en 3 segundos...</div>
+      <button class="btn-home" onclick="window.location.href='/home'">Volver al inicio 🏠</button>
+    </div>
+    <script>
+      let seg=3; const el=document.getElementById("countdown");
+      const iv=setInterval(()=>{ seg--; if(seg<=0){clearInterval(iv);window.location.href="/home"} else el.textContent=`Redirigiendo en ${seg} segundos...` },1000)
+    </script>
+    <% } else { %>
+    <div class="form-header"><div class="form-header-content"><h2>Reservar destino ✈️</h2><p>Completa las fechas para confirmar tu reserva</p></div></div>
+    <div class="form-body">
+      <% if (msg==='fecha_error') { %><div class="error-banner red">❌ No puedes reservar fechas pasadas</div><% } %>
+      <% if (msg==='max_dias')    { %><div class="error-banner yellow">⚠️ Máximo 3 días por reserva</div><% } %>
+      <% if (msg==='fin_error')   { %><div class="error-banner red">❌ La fecha de fin debe ser posterior al inicio</div><% } %>
+      <% if (msg==='error')       { %><div class="error-banner red">❌ Ocurrió un error. Intenta de nuevo.</div><% } %>
+
+      <div class="lugar-badge">
+        <div class="icon">🏖️</div>
+        <div><div class="label">Destino seleccionado</div><div class="name"><%= lugar || "Selecciona un destino" %></div></div>
+      </div>
+
+      <form action="/guardar-reserva" method="POST" onsubmit="mostrarLoading('Guardando tu reserva...')">
+        <input type="hidden" name="lugar" value="<%= lugar %>">
+        <input type="hidden" name="lat"   value="<%= lat %>">
+        <input type="hidden" name="lng"   value="<%= lng %>">
+        <div class="field">
+          <label>📅 Fecha de inicio</label>
+          <input type="date" name="fecha_inicio" id="fechaInicio" min="<%= new Date().toISOString().split('T')[0] %>" value="<%= fechaInicio || '' %>" required>
+        </div>
+        <div class="field">
+          <label>📅 Fecha de fin</label>
+          <input type="date" name="fecha_fin" id="fechaFin" value="<%= fechaFin || '' %>" required>
+        </div>
+        <button type="submit" class="btn-submit">Confirmar reserva ✈️</button>
+      </form>
+      <a class="back-link" href="/home">← Volver al inicio</a>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <div class="reservas-header"><h2>🗓️ Mis reservas</h2><p>Historial completo de tus viajes</p></div>
+    <div class="reservas-list">
+      <% if (!reservas || reservas.length === 0) { %>
+      <div class="empty-state"><div class="empty-icon">🧳</div><p>Aún no tienes reservas.<br>¡Haz tu primera reserva!</p></div>
+      <% } else { reservas.forEach(r => {
+        const hoy=new Date(); hoy.setHours(0,0,0,0);
+        const fin=new Date(r.fecha_fin);
+        const activa=fin>=hoy;
+        const fi=new Date(r.fecha_inicio).toLocaleDateString('es-CO',{day:'2-digit',month:'short'});
+        const ff=new Date(r.fecha_fin).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
+        const rid = r.id || "";
+      %>
+      <div class="reserva-item" id="reserva-<%= rid %>">
+        <div class="reserva-dot <%= activa?'activa':'pasada' %>"><%= activa?'✈️':'✅' %></div>
+        <div class="reserva-info">
+          <div class="reserva-lugar"><%= r.lugar %></div>
+          <div class="reserva-fechas">📅 <%= fi %> → <%= ff %></div>
+        </div>
+        <div class="reserva-right">
+          <span class="badge <%= activa?'activa':'pasada' %>"><%= activa?'Activa':'Pasada' %></span>
+          <% if (activa && rid) { %>
+          <button class="btn-cancel-reserva" data-rid="<%= rid %>" data-lugar="<%= r.lugar %>" onclick="abrirModal(this)">Cancelar</button>
+          <% } %>
+        </div>
+      </div>
+      <% }) } %>
+    </div>
+  </div>
+</div>
+
+<script>
+const fi=document.getElementById("fechaInicio"), ff=document.getElementById("fechaFin")
+if(fi&&ff){ fi.addEventListener("change",()=>{ ff.min=fi.value; if(ff.value&&ff.value<fi.value) ff.value="" }); if(fi.value) ff.min=fi.value }
+
+function mostrarLoading(txt){ document.getElementById("loadingText").textContent=txt||"Procesando..."; document.getElementById("loadingOverlay").classList.add("show") }
+
+let cancelId=null
+function abrirModal(btn){
+  cancelId = btn.dataset.rid;
+  document.getElementById("cancelNombre").textContent = btn.dataset.lugar;
+  document.getElementById("modalCancelar").classList.add("show");
+}
+function cerrarModal(){
+  document.getElementById("modalCancelar").classList.remove("show");
+  cancelId=null;
+}
+document.getElementById("modalCancelar").addEventListener("click",function(e){ if(e.target===this) cerrarModal() })
+
+async function ejecutarCancelacion(){
+  if(!cancelId) return
+  cerrarModal()
+  mostrarLoading("Cancelando reserva...")
+  try {
+    const res=await fetch(`/cancelar-reserva/${encodeURIComponent(cancelId)}`,{method:"DELETE",credentials:"include"})
+    const data=await res.json()
+    document.getElementById("loadingOverlay").classList.remove("show")
+    if(data.ok){
+      const el=document.getElementById(`reserva-${cancelId}`)
+      if(el){ el.style.opacity="0"; el.style.transform="translateX(20px)"; setTimeout(()=>el.remove(),300) }
+    } else { alert(data.msg||"Error al cancelar") }
+  } catch(e){ document.getElementById("loadingOverlay").classList.remove("show"); alert("Error de conexión") }
+}
+</script>
 </body>
 </html>
