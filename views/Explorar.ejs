@@ -881,6 +881,8 @@ function getTipo(lugar) {
   if (types.includes("bar") || types.includes("night_club")) return { label: "Nocturno", icon: "🌙" }
   if (types.includes("art_gallery")) return { label: "Arte",       icon: "🎨" }
   if (types.includes("aquarium"))    return { label: "Acuario",    icon: "🐠" }
+  if (types.includes("stadium"))     return { label: "Estadio",    icon: "🏟" }
+  if (types.includes("university"))  return { label: "Universidad", icon: "🎓" }
   return { label: "Turístico", icon: "📍" }
 }
 
