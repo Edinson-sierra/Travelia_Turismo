@@ -12,16 +12,34 @@ font-family:Arial;
 background:#f1f5f9;
 }
 
-.navbar{
-background:#111827;
-color:white;
-padding:15px 40px;
-font-size:20px;
-font-weight:bold;
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 64px; background: #0f0e17;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; box-shadow: 0 2px 20px rgba(0,0,0,.25);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo span { color: #e8622a; }
+.nav-links { display: flex; gap: 6px; }
+.nav-links a {
+  color: rgba(255,255,255,.6); font-size: 13.5px; font-weight: 500;
+  text-decoration: none; padding: 6px 14px; border-radius: 8px;
+  transition: all .2s;
+}
+.nav-links a:hover { color: #fff; background: rgba(255,255,255,.1); }
+.nav-links a.active { color: #e8622a; }
+.nav-badge {
+  background: #e8622a; color: #fff;
+  font-size: 11px; font-weight: 700; padding: 2px 7px;
+  border-radius: 10px; margin-left: 4px;
 }
 
 .container{
-padding:40px;
+padding:100px 40px 40px; /* dejar espacio bajo el navbar */
 }
 
 .timeline{
@@ -66,7 +84,15 @@ font-weight:bold;
 <body>
 
 <div class="navbar">
-🗺 TravelAI - Itinerario
+  <div class="nav-logo">Travel <span>IA</span></div>
+  <div class="nav-links">
+    <a href="/home">Inicio</a>
+    <a href="/explorar">Explorar</a>
+    <a href="/itinerario" class="active">Itinerario</a>
+    <a href="/reserva">Reservas</a>
+    <a href="/chatbot">Chat <span class="nav-badge">IA</span></a>
+  </div>
+  <div style="width:120px"></div>
 </div>
 
 <div class="container">
@@ -89,14 +115,6 @@ font-weight:bold;
 <h3>Día 3 - Cultura</h3>
 <div class="activity">Museo del Oro</div>
 <div class="activity">Tour gastronómico</div>
-</div>
-
-</div>
-
-<div class="nav">
-<a href="/explorar">Explorar</a>
-<a href="/reserva">Reservar</a>
-<a href="/chatbot">Chatbot</a>
 </div>
 
 </div>
