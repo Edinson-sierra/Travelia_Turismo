@@ -781,6 +781,11 @@ function enviarRapido(texto) {
   inputMsg.value = texto
   enviar()
 }
+
+function ir(ruta) {
+  window.location.href = ruta
+}
+
 function enviarSugerencia(chip) {
   enviarRapido(chip.textContent.trim())
 }
