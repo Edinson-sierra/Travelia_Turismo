@@ -177,9 +177,8 @@ body{ background:#f4f6fb; min-height:100vh; }
         const activa=fin>=hoy;
         const fi=new Date(r.fecha_inicio).toLocaleDateString('es-CO',{day:'2-digit',month:'short'});
         const ff=new Date(r.fecha_fin).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
-        const rid = r.id || "";
       %>
-      <div class="reserva-item" id="reserva-<%= rid %>">
+      <div class="reserva-item" id="reserva-<%= r.id %>">
         <div class="reserva-dot <%= activa?'activa':'pasada' %>"><%= activa?'✈️':'✅' %></div>
         <div class="reserva-info">
           <div class="reserva-lugar"><%= r.lugar %></div>
@@ -187,8 +186,8 @@ body{ background:#f4f6fb; min-height:100vh; }
         </div>
         <div class="reserva-right">
           <span class="badge <%= activa?'activa':'pasada' %>"><%= activa?'Activa':'Pasada' %></span>
-          <% if (activa && rid) { %>
-          <button class="btn-cancel-reserva" data-rid="<%= rid %>" data-lugar="<%= r.lugar %>" onclick="abrirModal(this)">Cancelar</button>
+          <% if (activa && r.id) { %>
+          <button class="btn-cancel-reserva" data-rid="<%= r.id %>" data-lugar="<%= r.lugar %>" onclick="abrirModal(this)">Cancelar</button>
           <% } %>
         </div>
       </div>
@@ -203,31 +202,76 @@ if(fi&&ff){ fi.addEventListener("change",()=>{ ff.min=fi.value; if(ff.value&&ff.
 
 function mostrarLoading(txt){ document.getElementById("loadingText").textContent=txt||"Procesando..."; document.getElementById("loadingOverlay").classList.add("show") }
 
-let cancelId=null
-function abrirModal(btn){
-  cancelId = btn.dataset.rid;
-  document.getElementById("cancelNombre").textContent = btn.dataset.lugar;
+let cancelId = null;
+
+function abrirModal(btn) {
+  // Método directo: obtener el ID del atributo data-rid
+  const rid = btn.getAttribute('data-rid');
+  console.log('🔍 data-rid attribute (getAttribute):', rid);
+  console.log('🔍 data-rid dataset:', btn.dataset.rid);
+
+  // Validar que no sea null, undefined, o vacío
+  if (!rid || rid === 'null' || rid === 'undefined' || rid.trim() === '') {
+    console.error('❌ ID inválido:', rid);
+    alert('Error: ID de reserva no válido (' + rid + '). Recarga la página.');
+    return;
+  }
+
+  cancelId = rid;
+  console.log('✅ cancelId asignado:', cancelId);
+
+  const lugar = btn.getAttribute('data-lugar');
+  document.getElementById("cancelNombre").textContent = lugar || 'esta reserva';
   document.getElementById("modalCancelar").classList.add("show");
 }
 function cerrarModal(){
   document.getElementById("modalCancelar").classList.remove("show");
-  cancelId=null;
 }
 document.getElementById("modalCancelar").addEventListener("click",function(e){ if(e.target===this) cerrarModal() })
 
 async function ejecutarCancelacion(){
-  if(!cancelId) return
+  console.log("🚀 Iniciando cancelación...");
+  console.log("🚀 cancelId actual:", cancelId);
+
+  if(!cancelId || cancelId.toLowerCase() === "null" || cancelId.toLowerCase() === "undefined" || cancelId === ""){
+    console.error("❌ cancelId inválido:", cancelId);
+    alert("ID de reserva inválido. Refresca la página y vuelve a intentarlo. ID: " + cancelId);
+    return;
+  }
+
+  const idParaCancelar = cancelId
   cerrarModal()
   mostrarLoading("Cancelando reserva...")
+
+  const url = `/cancelar-reserva/${encodeURIComponent(idParaCancelar)}`;
+  console.log("🌐 URL a llamar:", url);
+
   try {
-    const res=await fetch(`/cancelar-reserva/${encodeURIComponent(cancelId)}`,{method:"DELETE",credentials:"include"})
-    const data=await res.json()
+    const res = await fetch(url, {method:"DELETE", credentials:"include"})
+    console.log("📡 Status:", res.status);
+
+    const data = await res.json()
+    console.log("📡 Data:", data);
+
     document.getElementById("loadingOverlay").classList.remove("show")
+
     if(data.ok){
-      const el=document.getElementById(`reserva-${cancelId}`)
-      if(el){ el.style.opacity="0"; el.style.transform="translateX(20px)"; setTimeout(()=>el.remove(),300) }
-    } else { alert(data.msg||"Error al cancelar") }
-  } catch(e){ document.getElementById("loadingOverlay").classList.remove("show"); alert("Error de conexión") }
+      const el = document.getElementById(`reserva-${idParaCancelar}`)
+      if(el){
+        el.style.opacity="0";
+        el.style.transform="translateX(20px)";
+        setTimeout(()=>el.remove(),300)
+      }
+      cancelId = null
+      alert("✅ Reserva cancelada exitosamente");
+    } else {
+      alert("❌ Error: " + (data.msg || "No se pudo cancelar"));
+    }
+  } catch(e){
+    console.error("❌ Error:", e);
+    document.getElementById("loadingOverlay").classList.remove("show");
+    alert("Error de conexión: " + e.message);
+  }
 }
 </script>
 </body>
