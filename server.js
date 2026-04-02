@@ -163,16 +163,164 @@ app.get("/home", async (req, res) => {
 });
 
 // ==========================
-// EXPLORAR
+// DEBUG RESERVAS — GET
 // ==========================
-app.get("/explorar", async (req, res) => {
-  try {
-    const { data, error } = await supabase.from("destinos").select("*");
-    if (error) return res.send("Error cargando destinos");
-    res.render("explorar", { destinos: data || [] });
-  } catch (err) {
-    res.send("Error en explorar");
+app.get("/debug", async (req, res) => {
+  if (!req.session.user) return res.redirect("/login");
+
+  const userId = req.session.user.id;
+  const { data: reservas, error } = await supabase
+    .from("reservas")
+    .select("*")
+    .eq("user_id", userId)
+    .order("fecha_inicio", { ascending: false });
+
+  let html = `
+    <h1>DEBUG RESERVAS</h1>
+    <p>Usuario: ${userId}</p>
+    <p>Error: ${error?.message || 'Ninguno'}</p>
+    <h2>Reservas encontradas:</h2>
+  `;
+
+  if (reservas && reservas.length > 0) {
+    reservas.forEach(r => {
+      html += `
+        <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+          <p>ID: ${r.id}</p>
+          <p>User_ID: ${r.user_id}</p>
+          <p>Lugar: ${r.lugar}</p>
+          <p>Fecha inicio: ${r.fecha_inicio}</p>
+          <p>Fecha fin: ${r.fecha_fin}</p>
+          <button onclick="testCancel(${r.id})">Test Cancel ${r.id}</button>
+          <button onclick="window.location.href='/test-cancelar/${r.id}'">Check ${r.id}</button>
+        </div>
+      `;
+    });
+  } else {
+    html += "<p>No hay reservas</p>";
   }
+
+  html += `
+    <script>
+      async function testCancel(id) {
+        console.log("Testing cancel for ID:", id);
+        try {
+          const res = await fetch('/cancelar-reserva/' + id, {method: 'DELETE', credentials: 'include'});
+          const data = await res.json();
+          console.log("Response:", data);
+          alert('Resultado: ' + JSON.stringify(data));
+        } catch(e) {
+          console.error("Error:", e);
+          alert('Error: ' + e.message);
+        }
+      }
+    </script>
+  `;
+
+  res.send(html);
+});
+
+// ==========================
+// DEBUG HTML RENDER — GET
+// ==========================
+app.get("/debug-render", async (req, res) => {
+  if (!req.session.user) return res.redirect("/login");
+
+  const userId = req.session.user.id;
+  const { data: reservas, error } = await supabase
+    .from("reservas")
+    .select("*")
+    .eq("user_id", userId)
+    .order("fecha_inicio", { ascending: false });
+
+  let html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>DEBUG - HTML Renderizado</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .reserva-item { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+        .debug-info { background: #f0f0f0; padding: 10px; margin: 10px 0; }
+      </style>
+    </head>
+    <body>
+      <h1>DEBUG - HTML Exactamente Renderizado</h1>
+      <div class="debug-info">
+        <p><strong>Usuario ID:</strong> ${userId}</p>
+        <p><strong>Reservas encontradas:</strong> ${reservas?.length || 0}</p>
+        <p><strong>Error:</strong> ${error?.message || 'Ninguno'}</p>
+      </div>
+      <hr>
+  `;
+
+  if (reservas && reservas.length > 0) {
+    reservas.forEach((r, index) => {
+      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+      const fin = new Date(r.fecha_fin);
+      const activa = fin >= hoy;
+
+      html += `
+        <div class="reserva-item" id="reserva-${r.id}">
+          <h3>Reserva ${index + 1} - ${r.lugar}</h3>
+          <p><strong>ID:</strong> ${r.id}</p>
+          <p><strong>User_ID:</strong> ${r.user_id}</p>
+          <p><strong>Activa:</strong> ${activa ? 'Sí' : 'No'}</p>
+          <p><strong>HTML del botón:</strong></p>
+          <pre>&lt;button class="btn-cancel-reserva" data-rid="${r.id}" data-lugar="${r.lugar}" onclick="abrirModal(this)"&gt;Cancelar&lt;/button&gt;</pre>
+          ${activa && r.id ? `<button class="btn-cancel-reserva" data-rid="${r.id}" data-lugar="${r.lugar}" onclick="abrirModal(this)">TEST CANCELAR ${r.id}</button>` : '<p style="color:red">Botón NO renderizado (no activa o sin ID)</p>'}
+        </div>
+      `;
+    });
+  } else {
+    html += '<p>No hay reservas para mostrar</p>';
+  }
+
+  html += `
+      <hr>
+      <h2>Test JavaScript</h2>
+      <div id="test-result"></div>
+
+      <script>
+        let cancelId = null;
+
+        function abrirModal(btn) {
+          const rid = btn.getAttribute('data-rid');
+          console.log('🔍 data-rid attribute (getAttribute):', rid);
+          console.log('🔍 data-rid dataset:', btn.dataset.rid);
+
+          if (!rid || rid === 'null' || rid === 'undefined' || rid.trim() === '') {
+            console.error('❌ ID inválido:', rid);
+            document.getElementById('test-result').innerHTML = '<p style="color:red">❌ ID inválido: ' + rid + '</p>';
+            return;
+          }
+
+          cancelId = rid;
+          console.log('✅ cancelId asignado:', cancelId);
+          document.getElementById('test-result').innerHTML = '<p style="color:green">✅ ID capturado correctamente: ' + cancelId + '</p>';
+
+          // Simular la llamada
+          testFetch(cancelId);
+        }
+
+        async function testFetch(id) {
+          try {
+            const response = await fetch('/cancelar-reserva/' + id, {
+              method: 'DELETE',
+              credentials: 'include'
+            });
+            const result = await response.json();
+            document.getElementById('test-result').innerHTML += '<br><p>📡 Respuesta: ' + JSON.stringify(result) + '</p>';
+          } catch(e) {
+            document.getElementById('test-result').innerHTML += '<br><p style="color:red">❌ Error: ' + e.message + '</p>';
+          }
+        }
+      </script>
+    </body>
+    </html>
+  `;
+
+  res.send(html);
 });
 
 // ==========================
@@ -189,7 +337,16 @@ app.get("/reserva", async (req, res) => {
     .eq("user_id", userId)
     .order("fecha_inicio", { ascending: false });
 
-  if (error) console.log("❌ Error cargando reservas:", error.message);
+  if (error) {
+    console.log("❌ Error cargando reservas:", error.message);
+  } else {
+    console.log("📦 Reservas cargadas:", reservas?.map(r => ({ id: r.id, user_id: r.user_id, lugar: r.lugar })) );
+    console.log("📦 Enviando a template:", reservas?.length, "reservas");
+
+    // Debug: mostrar exactamente qué se envía al template
+    console.log("🔍 Template data - reservas[0]:", reservas?.[0]);
+    console.log("🔍 Template data - r.id del primer elemento:", reservas?.[0]?.id);
+  }
 
   res.render("reserva", {
     lugar:       req.query.nombre       || "",
@@ -224,7 +381,7 @@ app.post("/guardar-reserva", async (req, res) => {
   const dias = (fin - inicio) / (1000 * 60 * 60 * 24);
   if (dias > 3) return res.redirect(`/reserva${base}&msg=max_dias`);
 
-  // Insertar usando columnas estándar para evitar errores de esquema
+  // Insertar usando el esquema real de la tabla en tu base
   const { error } = await supabase.from("reservas").insert([{
     user_id: userId,
     lugar,
@@ -244,10 +401,17 @@ app.post("/guardar-reserva", async (req, res) => {
 
 // ==========================
 // CANCELAR RESERVA — DELETE
-// ⚠️ Usa "identificación" como PK y "ID de usuario" para seguridad
+// ⚠️ Usa "id" como PK y "user_id" para seguridad
 // ==========================
 app.delete("/cancelar-reserva/:id", async (req, res) => {
-  if (!req.session.user) return res.status(401).json({ ok: false });
+  console.log("🗑️ DELETE /cancelar-reserva/:id llamado");
+  console.log("🗑️ req.params.id:", req.params.id);
+  console.log("🗑️ req.session.user:", req.session.user);
+
+  if (!req.session.user) {
+    console.log("❌ No hay sesión de usuario");
+    return res.status(401).json({ ok: false });
+  }
 
   const reservaId = req.params.id;
   const userId    = req.session.user.id;
@@ -283,14 +447,30 @@ app.delete("/cancelar-reserva/:id", async (req, res) => {
 });
 
 // ==========================
-// MIS RESERVAS
+// TEST CANCELAR — GET (para probar)
 // ==========================
-app.get("/mis-reservas", async (req, res) => {
-  if (!req.session.user) return res.redirect("/login");
-  const userId = req.session.user.id;
-  const { data, error } = await supabase.from("reservas").select("*").eq("user_id", userId);
-  if (error) return res.send("Error cargando reservas");
-  res.render("mis-reservas", { reservas: data || [] });
+app.get("/test-cancelar/:id", async (req, res) => {
+  const reservaId = req.params.id;
+  const userId = req.session.user?.id;
+
+  if (!userId) return res.json({ error: "No session" });
+
+  console.log("🧪 TEST: Buscando reserva", reservaId, "para usuario", userId);
+
+  const { data: check } = await supabase
+    .from("reservas")
+    .select("id, user_id, lugar")
+    .eq("id", reservaId)
+    .eq("user_id", userId)
+    .single();
+
+  if (!check) {
+    console.log("🧪 TEST: Reserva NO encontrada");
+    return res.json({ error: "Reserva no encontrada", reservaId, userId });
+  }
+
+  console.log("🧪 TEST: Reserva ENCONTRADA", check);
+  res.json({ success: true, reserva: check });
 });
 
 // ==========================
@@ -362,6 +542,7 @@ app.delete("/eliminar-itinerario/:id", async (req, res) => {
 // ==========================
 app.get("/perfil",  (req, res) => res.render("perfil"));
 app.get("/chatbot", (req, res) => res.render("chatbot"));
+app.get("/explorar", (req, res) => res.render("Explorar", { googleMapsKey: process.env.GOOGLE_MAPS_KEY }));
 app.get("/mapa",    async (req, res) => {
   try {
     const { data } = await supabase.from("destinos").select("*");
@@ -434,17 +615,17 @@ async function respuestaBuscarDestino(mensaje, historial) {
 
 async function respuestaEstadisticas(userId) {
   try {
-    const { count: totalReservas }     = await supabase.from("reservas").select("*", { count: "exact", head: true }).eq("ID de usuario", userId);
-    const { count: totalItinerarios }  = await supabase.from("itinerarios").select("*", { count: "exact", head: true }).eq("ID de usuario", userId);
-    const { data: ultimasReservas }    = await supabase.from("reservas").select("lugar, fecha_inicio, fecha_fin, estado").eq("ID de usuario", userId).order("created_at", { ascending: false }).limit(5);
-    const { data: todosLugares }       = await supabase.from("reservas").select("lugar").eq("ID de usuario", userId);
+    const { count: totalReservas }     = await supabase.from("reservas").select("*", { count: "exact", head: true }).eq("user_id", userId);
+    const { count: totalItinerarios }  = await supabase.from("itinerarios").select("*", { count: "exact", head: true }).eq("user_id", userId);
+    const { data: ultimasReservas }    = await supabase.from("reservas").select("lugar, fecha_inicio, fecha_fin, estado").eq("user_id", userId).order("created_at", { ascending: false }).limit(5);
+    const { data: todosLugares }       = await supabase.from("reservas").select("lugar").eq("user_id", userId);
 
     const conteoPorLugar = {};
     todosLugares?.forEach(r => { conteoPorLugar[r.lugar] = (conteoPorLugar[r.lugar] || 0) + 1; });
     const destinoFavorito = Object.entries(conteoPorLugar).sort((a, b) => b[1] - a[1])[0];
 
     const hoy = new Date().toISOString().split("T")[0];
-    const { data: proximaReserva } = await supabase.from("reservas").select("lugar, fecha_inicio, fecha_fin").eq("ID de usuario", userId).gte("fecha_inicio", hoy).order("fecha_inicio", { ascending: true }).limit(1);
+    const { data: proximaReserva } = await supabase.from("reservas").select("lugar, fecha_inicio, fecha_fin").eq("user_id", userId).gte("fecha_inicio", hoy).order("fecha_inicio", { ascending: true }).limit(1);
 
     const resumen = `
 ESTADÍSTICAS:
@@ -608,8 +789,8 @@ app.get("/api/reporte", async (req, res) => {
   if (!req.session.user) return res.status(401).json({ error: "No autenticado" });
   const userId = req.session.user.id;
   try {
-    const { data: reservas }    = await supabase.from("reservas").select("*").eq("ID de usuario", userId).order("created_at", { ascending: false });
-    const { data: itinerarios } = await supabase.from("itinerarios").select("*").eq("ID de usuario", userId).order("created_at", { ascending: false });
+    const { data: reservas }    = await supabase.from("reservas").select("*").eq("user_id", userId).order("created_at", { ascending: false });
+    const { data: itinerarios } = await supabase.from("itinerarios").select("*").eq("user_id", userId).order("created_at", { ascending: false });
     const { data: destinos }    = await supabase.from("destinos").select("nombre, pais, precio, categoria");
 
     const diasViajados = reservas?.reduce((acc, r) => acc + Math.ceil((new Date(r.fecha_fin) - new Date(r.fecha_inicio)) / (1000 * 60 * 60 * 24)), 0);
