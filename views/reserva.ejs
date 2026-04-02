@@ -6,16 +6,36 @@
 <style>
 *{ margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
 body{ background:#f4f6fb; min-height:100vh; }
-.navbar{ background:#111827; display:flex; justify-content:space-between; align-items:center; padding:0 60px; height:64px; position:sticky; top:0; z-index:200; }
-.logo{ display:flex; align-items:center; gap:8px; font-size:20px; font-weight:bold; color:white; text-decoration:none; }
-.logo-icon{ color:#f97316; }
-.logo .ia{ color:#f97316; }
-.nav-center{ display:flex; gap:30px; align-items:center; position:absolute; left:50%; transform:translateX(-50%); }
-.nav-center a{ text-decoration:none; color:#d1d5db; font-size:15px; transition:color 0.2s; }
-.nav-center a:hover{ color:white; }
-.nav-right{ display:flex; align-items:center; }
-.logout-btn{ background:#ef4444; border:none; padding:8px 18px; color:white; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
-.page{ max-width:1100px; margin:0 auto; padding:40px 24px 80px; display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 64px; background: #0f0e17;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; box-shadow: 0 2px 20px rgba(0,0,0,.25);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo span { color: #e8622a; }
+.nav-links { display: flex; gap: 6px; }
+.nav-links a {
+  color: rgba(255,255,255,.6); font-size: 13.5px; font-weight: 500;
+  text-decoration: none; padding: 6px 14px; border-radius: 8px;
+  transition: all .2s;
+}
+.nav-links a:hover { color: #fff; background: rgba(255,255,255,.1); }
+.nav-links a.active { color: #e8622a; }
+.nav-badge {
+  background: #e8622a; color: #fff;
+  font-size: 11px; font-weight: 700; padding: 2px 7px;
+  border-radius: 10px; margin-left: 4px;
+}
+.nav-right{display:flex;align-items:center;}
+.logout-btn{background:#ef4444;border:none;padding:8px 18px;color:white;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;}
+.logout-btn:hover{background:#dc2626;}
+
+.page{ max-width:1100px; margin:0 auto; padding:100px 24px 80px; display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
 .card{ background:white; border-radius:22px; box-shadow:0 8px 32px rgba(0,0,0,0.08); overflow:hidden; }
 .form-header{ background:linear-gradient(135deg,#0f0c29,#302b63,#24243e); padding:28px 32px; position:relative; overflow:hidden; }
 .form-header::before{ content:''; position:absolute; inset:0; background: radial-gradient(circle at 20% 60%, rgba(99,102,241,0.4) 0%, transparent 55%), radial-gradient(circle at 80% 30%, rgba(168,85,247,0.4) 0%, transparent 55%); }
@@ -94,10 +114,13 @@ body{ background:#f4f6fb; min-height:100vh; }
 <body>
 
 <div class="navbar">
-  <a class="logo" href="/home"><span class="logo-icon">📍</span><span>Travel <span class="ia">IA</span></span></a>
-  <div class="nav-center">
-    <a href="/home">Inicio</a><a href="/explorar">Explorar</a>
-    <a href="/itinerario">Itinerario</a><a href="/reserva">Reservas</a><a href="/chatbot">Chat</a>
+  <div class="nav-logo">Travel <span>IA</span></div>
+  <div class="nav-links">
+    <a href="/home">Inicio</a>
+    <a href="/explorar">Explorar</a>
+    <a href="/itinerario">Itinerario</a>
+    <a href="/reserva" class="active">Reservas</a>
+    <a href="/chatbot">Chat <span class="nav-badge">IA</span></a>
   </div>
   <div class="nav-right"><form action="/logout" method="GET"><button class="logout-btn">Salir</button></form></div>
 </div>
