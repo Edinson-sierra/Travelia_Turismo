@@ -488,32 +488,42 @@ app.get("/itinerario", async (req, res) => {
 
   res.render("itinerario", {
     user:        req.session.user,
-    itinerarios: itinerarios || []
+    itinerarios: itinerarios || [],
+    query:       req.query
   });
 });
 
 app.post("/guardar-itinerario", async (req, res) => {
   if (!req.session.user) return res.redirect("/login");
   const userId = req.session.user.id;
-  const { titulo, destino, descripcion, fecha_inicio, fecha_fin, actividades } = req.body;
+  const { titulo, descripcion, fecha_inicio, fecha_fin } = req.body;
 
-  if (!titulo || !destino || !fecha_inicio || !fecha_fin) {
+  if (!titulo || !fecha_inicio || !fecha_fin) {
+    if (req.headers.accept && req.headers.accept.includes("application/json")) {
+      return res.status(400).json({ ok: false, msg: "campos_vacios" });
+    }
     return res.redirect("/itinerario?msg=campos_vacios");
   }
 
-  const { error } = await supabase.from("itinerarios").insert([{
+  const { data, error } = await supabase.from("itinerarios").insert([{
     user_id: userId,
     titulo,
-    destino,
     descripcion: descripcion || "",
     fecha_inicio,
     fecha_fin,
-    actividades: actividades || ""
-  }]);
+    estado: 'activo'
+  }]).select("*").single();
 
   if (error) {
     console.log("❌ Error guardando itinerario:", error.message);
+    if (req.headers.accept && req.headers.accept.includes("application/json")) {
+      return res.status(500).json({ ok: false, msg: "error" });
+    }
     return res.redirect("/itinerario?msg=error");
+  }
+
+  if (req.headers.accept && req.headers.accept.includes("application/json")) {
+    return res.json({ ok: true, itinerario: data });
   }
 
   return res.redirect("/itinerario?msg=ok");
@@ -535,6 +545,31 @@ app.delete("/eliminar-itinerario/:id", async (req, res) => {
     return res.status(500).json({ ok: false });
   }
   res.json({ ok: true });
+});
+
+app.get("/itinerario/data", async (req, res) => {
+  if (!req.session.user) return res.status(401).json({ ok: false, msg: "no_autorizado" });
+  const userId = req.session.user.id;
+
+  const { data: itinerarios, error } = await supabase
+    .from("itinerarios")
+    .select("*")
+    .eq("user_id", userId)
+    .order("creado_en", { ascending: false });
+
+  if (error) {
+    console.log("❌ Error cargando itinerarios:", error.message);
+    return res.status(500).json({ ok: false, msg: "error" });
+  }
+
+  const hoy = new Date();
+  const enriched = (itinerarios || []).map(item => {
+    const fin = new Date(item.fecha_fin);
+    const estado = fin < hoy ? 'pasado' : (item.estado || 'activo');
+    return { ...item, estado };
+  });
+
+  res.json({ ok: true, itinerarios: enriched });
 });
 
 // ==========================
