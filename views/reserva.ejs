@@ -68,6 +68,12 @@ body{ background:#f4f6fb; min-height:100vh; }
 .success-info strong{ color:#111827; }
 .countdown{ font-size:13px; color:#9ca3af; margin-bottom:16px; }
 .btn-home{ width:100%; padding:14px; background:linear-gradient(135deg,#6366f1,#a855f7); color:white; border:none; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; }
+.btn-home:hover{ opacity:0.9; }
+.alert-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);z-index:1200;}
+.alert-modal.open{display:flex;}
+.alert-modal-content{background:#fff;padding:20px 22px;border-radius:14px;max-width:380px;width:90%;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.3);}
+.alert-modal-content p{margin:0 0 12px;font-size:15px;color:#111;}
+.alert-modal-content .close-btn{border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;color:#fff;background:#0f0e17;}
 .reservas-header{ padding:24px 28px 20px; border-bottom:1px solid #f3f4f6; }
 .reservas-header h2{ font-size:18px; font-weight:800; color:#111827; }
 .reservas-header p{ font-size:13px; color:#9ca3af; margin-top:3px; }
@@ -123,6 +129,13 @@ body{ background:#f4f6fb; min-height:100vh; }
     <a href="/chatbot">Chat <span class="nav-badge">IA</span></a>
   </div>
   <div class="nav-right"><form action="/logout" method="GET"><button class="logout-btn">Salir</button></form></div>
+</div>
+
+<div id="alertModal" class="alert-modal">
+  <div class="alert-modal-content">
+    <p id="alertModalText"></p>
+    <button class="close-btn" onclick="hideAlertModal()">Cerrar</button>
+  </div>
 </div>
 
 <div class="loading-overlay" id="loadingOverlay">
@@ -223,27 +236,54 @@ body{ background:#f4f6fb; min-height:100vh; }
 const fi=document.getElementById("fechaInicio"), ff=document.getElementById("fechaFin")
 if(fi&&ff){ fi.addEventListener("change",()=>{ ff.min=fi.value; if(ff.value&&ff.value<fi.value) ff.value="" }); if(fi.value) ff.min=fi.value }
 
+function showAlertModal(msg, isError = false) {
+  const modal = document.getElementById('alertModal');
+  const text = document.getElementById('alertModalText');
+  text.textContent = msg;
+  modal.classList.add('open');
+  modal.style.border = isError ? '2px solid #dc2626' : '2px solid #16a34a';
+  if (window.alertTimer) clearTimeout(window.alertTimer);
+  window.alertTimer = setTimeout(() => { modal.classList.remove('open'); }, 3200);
+}
+
+function hideAlertModal() {
+  document.getElementById('alertModal').classList.remove('open');
+}
+
+// Mostrar alerta inicial con query (ok, fecha_error, max_dias, fin_error)
+(function(){
+  const msg = '<%= msg %>';
+  if(msg){
+    if(msg === 'ok') showAlertModal('¡Reserva guardada exitosamente!');
+    else if(msg === 'fecha_error') showAlertModal('❌ No puedes reservar fechas pasadas', true);
+    else if(msg === 'max_dias') showAlertModal('⚠️ Máximo 3 días por reserva', true);
+    else if(msg === 'fin_error') showAlertModal('❌ Fecha de fin inválida', true);
+    else showAlertModal('❌ Estado: ' + msg, true);
+  }
+}());
+
 function mostrarLoading(txt){ document.getElementById("loadingText").textContent=txt||"Procesando..."; document.getElementById("loadingOverlay").classList.add("show") }
 
 let cancelId = null;
 
 function abrirModal(btn) {
-  // Método directo: obtener el ID del atributo data-rid
-  const rid = btn.getAttribute('data-rid');
-  console.log('🔍 data-rid attribute (getAttribute):', rid);
-  console.log('🔍 data-rid dataset:', btn.dataset.rid);
+  // Método seguro: intentamos dataset primero y fallback a getAttribute
+  let rid = (btn && btn.dataset && btn.dataset.rid) ? String(btn.dataset.rid) : null;
+  if (!rid && btn) rid = btn.getAttribute('data-rid');
+  const lugar = btn ? btn.getAttribute('data-lugar') : null;
 
-  // Validar que no sea null, undefined, o vacío
+  console.log('🔍 data-rid dataset:', btn?.dataset?.rid);
+  console.log('🔍 data-rid attribute:', rid);
+
   if (!rid || rid === 'null' || rid === 'undefined' || rid.trim() === '') {
     console.error('❌ ID inválido:', rid);
-    alert('Error: ID de reserva no válido (' + rid + '). Recarga la página.');
+    showAlertModal('Error: ID de reserva no válido (' + rid + '). Recarga la página.', true);
     return;
   }
 
   cancelId = rid;
   console.log('✅ cancelId asignado:', cancelId);
 
-  const lugar = btn.getAttribute('data-lugar');
   document.getElementById("cancelNombre").textContent = lugar || 'esta reserva';
   document.getElementById("modalCancelar").classList.add("show");
 }
@@ -258,7 +298,7 @@ async function ejecutarCancelacion(){
 
   if(!cancelId || cancelId.toLowerCase() === "null" || cancelId.toLowerCase() === "undefined" || cancelId === ""){
     console.error("❌ cancelId inválido:", cancelId);
-    alert("ID de reserva inválido. Refresca la página y vuelve a intentarlo. ID: " + cancelId);
+    showAlertModal("ID de reserva inválido. Refresca la página y vuelve a intentarlo. ID: " + cancelId, true);
     return;
   }
 
@@ -284,16 +324,19 @@ async function ejecutarCancelacion(){
         el.style.opacity="0";
         el.style.transform="translateX(20px)";
         setTimeout(()=>el.remove(),300)
+      } else {
+        // Si no encuentra el elemento, recarga para garantizar sincronización
+        setTimeout(()=> window.location.reload(), 400);
       }
       cancelId = null
-      alert("✅ Reserva cancelada exitosamente");
+      showAlertModal("✅ Reserva cancelada exitosamente");
     } else {
-      alert("❌ Error: " + (data.msg || "No se pudo cancelar"));
+      showAlertModal("❌ Error: " + (data.msg || "No se pudo cancelar"), true);
     }
   } catch(e){
     console.error("❌ Error:", e);
     document.getElementById("loadingOverlay").classList.remove("show");
-    alert("Error de conexión: " + e.message);
+    showAlertModal("Error de conexión: " + e.message, true);
   }
 }
 </script>
