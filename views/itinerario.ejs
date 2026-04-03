@@ -1,89 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Itinerario</title>
-
+<title>Itinerarios - TravelAI</title>
 <style>
-
-body{
-margin:0;
-font-family:Arial;
-background:#f1f5f9;
-}
-
-.navbar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  height: 64px; background: #0f0e17;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 28px; box-shadow: 0 2px 20px rgba(0,0,0,.25);
-}
-.nav-logo {
-  font-family: 'Playfair Display', serif;
-  font-size: 20px; font-weight: 700; color: #fff;
-  display: flex; align-items: center; gap: 10px;
-}
-.nav-logo span { color: #e8622a; }
-.nav-links { display: flex; gap: 6px; }
-.nav-links a {
-  color: rgba(255,255,255,.6); font-size: 13.5px; font-weight: 500;
-  text-decoration: none; padding: 6px 14px; border-radius: 8px;
-  transition: all .2s;
-}
-.nav-links a:hover { color: #fff; background: rgba(255,255,255,.1); }
-.nav-links a.active { color: #e8622a; }
-.nav-badge {
-  background: #e8622a; color: #fff;
-  font-size: 11px; font-weight: 700; padding: 2px 7px;
-  border-radius: 10px; margin-left: 4px;
-}
-
-.container{
-padding:100px 40px 40px; /* dejar espacio bajo el navbar */
-}
-
-.timeline{
-max-width:800px;
-margin:auto;
-}
-
-.day{
-background:white;
-padding:20px;
-border-radius:14px;
-margin-bottom:20px;
-box-shadow:0 8px 20px rgba(0,0,0,0.1);
-}
-
-.day h3{
-margin-top:0;
-}
-
-.activity{
-margin-top:10px;
-padding:10px;
-background:#f8fafc;
-border-radius:8px;
-}
-
-.nav{
-text-align:center;
-margin-top:30px;
-}
-
-.nav a{
-margin:0 10px;
-text-decoration:none;
-color:#0284c7;
-font-weight:bold;
-}
-
+*{box-sizing:border-box;margin:0;padding:0;font-family:'DM Sans',sans-serif;}
+body{background:#f4f6fb;color:#0f0e17;}
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;background:#0f0e17;display:flex;align-items:center;justify-content:space-between;padding:0 28px;box-shadow:0 2px 20px rgba(0,0,0,.25);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px;}
+.nav-logo span{color:#e8622a;}
+.nav-links{display:flex;gap:8px;}
+.nav-links a{color:rgba(255,255,255,.65);text-decoration:none;font-size:14px;font-weight:600;padding:6px 12px;border-radius:8px;transition:all .2s;}
+.nav-links a:hover{background:rgba(255,255,255,.15);color:#fff;}
+.nav-links a.active{background:rgba(232,98,42,.15);color:#e8622a;}
+.nav-badge{background:#e8622a;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:4px;}
+.page{max-width:1140px;margin:0 auto;padding:104px 24px 70px;display:grid;grid-template-columns:1fr 1fr;gap:30px;}
+.card{background:linear-gradient(130deg, rgba(255,255,255,.95), rgba(250,250,252,.85));border:1px solid rgba(56,161,242,.30);box-shadow:0 16px 32px rgba(8,85,156,.18),inset 0 0 0 1px rgba(255,255,255,.35);border-radius:20px;overflow:hidden;backdrop-filter:blur(8px);}
+.card-header{padding:22px 26px;border-bottom:1px solid rgba(56,161,242,.25);background:linear-gradient(90deg,rgba(3,29,63,.95),rgba(5,58,102,.95));}
+.card-header h2{font-family:'Playfair Display',serif;font-size:21px;font-weight:800;color:#f7fbff;margin-bottom:4px;text-shadow:0 1px 8px rgba(0,0,0,.30);}
+.card-header p{color:#d7e9ff;}
+.card-body{padding:20px 24px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-weight:700;font-size:13px;color:#374151;margin-bottom:6px;}
+.field input,.field textarea{width:100%;padding:12px;border:1.5px solid #e8e4dd;border-radius:10px;font-size:14px;outline:none;transition:all .2s;}
+.field input:focus,.field textarea:focus{border-color:#e8622a;box-shadow:0 0 0 3px rgba(232,98,42,.12);}
+.btn-primary{padding:12px 16px;background:linear-gradient(135deg,#e8622a,#f97316);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer;transition:.2s;}
+.btn-primary:hover{transform:scale(1.02);}
+.msg{margin-bottom:14px;padding:12px 14px;border-radius:10px;font-weight:600;}
+.msg-success{background:#dcfce7;color:#166534;border:1px solid #a7f3d0;}
+.msg-error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;}
+.itinerario-item{border:1px solid rgba(51,120,204,.35);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:linear-gradient(145deg,rgba(255,255,255,0.95),rgba(235,245,255,0.95));box-shadow:0 4px 20px rgba(12,50,103,.12);transition:transform .25s,box-shadow .3s;}
+.itinerario-item:hover{transform:translateY(-4px);box-shadow:0 8px 26px rgba(12,50,103,.25);}
+.item-title{font-weight:800;font-size:16px;color:#0a2f5f;letter-spacing:.2px;}
+.item-meta{font-size:13px;color:#4c6483;margin-top:5px;}
+.item-status{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:6px;}
+.item-status.activo{color:#166534;background:#d1fae5;border:1px solid #a7f3d0;}
+.item-status.finalizado{color:#1e3a8a;background:#dbeafe;border:1px solid #93c5fd;}
+.item-actions{margin-top:10px;display:flex;gap:8px;}
+.btn-danger{padding:6px 10px;border:1px solid #ef4444;background:#fff;color:#ef4444;border-radius:8px;cursor:pointer;transition:.2s;}
+.btn-danger:hover{background:#ef4444;color:#fff;}
+.modal-alert{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:1000;}
+.modal-alert.open{display:flex;}
+.modal-alert-content{background:#ffffff;max-width:400px;width:90%;border-radius:14px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.3);text-align:center;}
+.modal-alert-content p{font-size:16px;color:#0f0e17;margin:0 0 12px;}
+.modal-alert-content .close-btn{border:none;background:#0f0e17;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;}
+@media(max-width:960px){.page{grid-template-columns:1fr;}}
 </style>
 </head>
-
 <body>
-
-<div class="navbar">
+<nav class="navbar">
   <div class="nav-logo">Travel <span>IA</span></div>
   <div class="nav-links">
     <a href="/home">Inicio</a>
@@ -93,31 +58,179 @@ font-weight:bold;
     <a href="/chatbot">Chat <span class="nav-badge">IA</span></a>
   </div>
   <div style="width:120px"></div>
+</nav>
+<div class="page">
+  <div class="card">
+    <div class="card-header"><h2>Crear nuevo itinerario</h2><p style="font-size:13px;color:#6b7280;">Agrega un plan y lo guardamos en tu historial.</p></div>
+    <div class="card-body">
+      <% if (typeof query !== 'undefined') { %>
+        <% if (query.msg === 'ok') { %><div class="msg msg-success">✅ Itinerario creado con éxito.</div><% } %>
+        <% if (query.msg === 'campos_vacios') { %><div class="msg msg-error">❌ Completa todos los campos requeridos.</div><% } %>
+        <% if (query.msg === 'error') { %><div class="msg msg-error">❌ Error al guardar. Intenta otra vez.</div><% } %>
+      <% } %>
+      <form id="itinerarioForm" action="/guardar-itinerario" method="POST">
+        <div id="alertContainer"></div>
+        <div class="field"><label for="titulo">Título *</label><input id="titulo" name="titulo" type="text" placeholder="Ej: Roadtrip por el Eje Cafetero" required></div>
+        <div class="field"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" rows="3" placeholder="Detalles del plan"></textarea></div>
+        <div class="field"><label for="fecha_inicio">Fecha inicio *</label><input id="fecha_inicio" name="fecha_inicio" type="date" required></div>
+        <div class="field"><label for="fecha_fin">Fecha fin *</label><input id="fecha_fin" name="fecha_fin" type="date" required></div>
+        <button class="btn-primary" type="submit">Guardar itinerario</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>Mis itinerarios</h2></div>
+    <div class="card-body" id="itinerariosContainer">
+      <% if (!itinerarios || itinerarios.length === 0) { %>
+        <p style="color:#6b7280;">No hay itinerarios. Crea uno arriba para empezar.</p>
+      <% } else { %>
+        <% itinerarios.forEach(it => { %>
+          <div class="itinerario-item" id="itinerario-<%= it.id %>">
+            <div class="item-title"><%= it.titulo %> <small style="color:#6b7280;font-weight:500;">(<%= it.estado || 'activo' %>)</small></div>
+            <div class="item-meta">Fechas: <strong><%= new Date(it.fecha_inicio).toLocaleDateString('es-CO') %></strong> → <strong><%= new Date(it.fecha_fin).toLocaleDateString('es-CO') %></strong></div>
+            <% if (it.descripcion) { %><div class="item-meta">Descripción: <%= it.descripcion %></div><% } %>
+            <div class="item-actions"><button class="btn-danger" onclick="eliminarItinerario('<%= it.id %>')">Eliminar</button></div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
 </div>
 
-<div class="container">
-
-<div class="timeline">
-
-<div class="day">
-<h3>Día 1 - Llegada</h3>
-<div class="activity">Check-in hotel</div>
-<div class="activity">Tour centro histórico</div>
+<div id="modalAlert" class="modal-alert">
+  <div class="modal-alert-content">
+    <p id="modalAlertMessage"></p>
+    <button class="close-btn" onclick="hideAlertModal()">Cerrar</button>
+  </div>
 </div>
 
-<div class="day">
-<h3>Día 2 - Playa</h3>
-<div class="activity">Excursión Isla del Rosario</div>
-<div class="activity">Cena frente al mar</div>
-</div>
+<script>
+function hideAlertModal() {
+  const modal = document.getElementById('modalAlert');
+  modal.classList.remove('open');
+}
 
-<div class="day">
-<h3>Día 3 - Cultura</h3>
-<div class="activity">Museo del Oro</div>
-<div class="activity">Tour gastronómico</div>
-</div>
+function showAlert(text, type = 'success') {
+  const modal = document.getElementById('modalAlert');
+  const msg = document.getElementById('modalAlertMessage');
+  msg.textContent = text;
+  modal.classList.add('open');
+  modal.style.border = type === 'success' ? '2px solid #16a34a' : '2px solid #dc2626';
+  clearTimeout(window.alertTimeout);
+  window.alertTimeout = setTimeout(() => hideAlertModal(), 3200);
+  const c = document.getElementById('alertContainer');
+  c.innerHTML = `<div class="msg ${type === 'success' ? 'msg-success' : 'msg-error'}">${text}</div>`;
+  setTimeout(() => { if (c) c.innerHTML = ''; }, 3200);
+}
 
-</div>
+async function eliminarItinerario(id) {
+  if (!confirm('¿Deseas eliminar este itinerario?')) return;
+  try {
+    const res = await fetch('/eliminar-itinerario/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'include' });
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById('itinerario-' + id)?.remove();
+      showAlert('✅ Itinerario eliminado');
+    } else {
+      showAlert('❌ No se pudo eliminar.', 'error');
+    }
+  } catch (err) {
+    console.error(err);
+    showAlert('❌ Error de conexión.', 'error');
+  }
+}
 
+function crearItemItinerario(it) {
+  const hoy = new Date();
+  const fin = new Date(it.fecha_fin);
+  const estadoComputed = fin < hoy ? 'finalizado' : (it.estado || 'activo');
+  const badge = estadoComputed === 'finalizado' ? '⚪ Finalizado' : '🟢 Activo';
+  const statusClass = estadoComputed === 'finalizado' ? 'finalizado' : 'activo';
+
+  return `
+    <div class="itinerario-item" id="itinerario-${it.id}">
+      <div class="item-title">${it.titulo} <span class="item-status ${statusClass}">${badge}</span></div>
+      <div class="item-meta">Fechas: <strong>${new Date(it.fecha_inicio).toLocaleDateString('es-CO')}</strong> → <strong>${new Date(it.fecha_fin).toLocaleDateString('es-CO')}</strong></div>
+      ${it.descripcion ? `<div class="item-meta">Descripción: ${it.descripcion}</div>` : ''}
+      <div class="item-actions">${estadoComputed === 'activo' ? `<button class="btn-danger" onclick="eliminarItinerario('${it.id}')">Cancelar</button>` : ''}</div>
+    </div>
+  `;
+}
+
+async function renderItinerariosList(itinerarios) {
+  const container = document.querySelector('#itinerariosContainer');
+  if (!container) return;
+  if (!itinerarios || itinerarios.length === 0) {
+    container.innerHTML = '<p style="color:#6b7280;">No hay itinerarios. Crea uno arriba para empezar.</p>';
+    return;
+  }
+
+  const circulantes = itinerarios.map(it => {
+    const hoy = new Date();
+    const fin = new Date(it.fecha_fin);
+    const estadoComputed = fin < hoy ? 'finalizado' : (it.estado || 'activo');
+    it.estado = estadoComputed;
+    return crearItemItinerario(it);
+  }).join('');
+
+  container.innerHTML = circulantes;
+}
+
+async function cargarItinerarios() {
+  try {
+    const res = await fetch('/itinerario/data', { headers: { 'Accept': 'application/json' }, credentials: 'include' });
+    const data = await res.json();
+    if (data.ok && data.itinerarios) {
+      renderItinerariosList(data.itinerarios);
+    }
+  } catch (err) {
+    console.error('Error cargando itinerarios:', err);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  cargarItinerarios();
+});
+
+document.getElementById('itinerarioForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const formData = new FormData(form);
+  const payload = Object.fromEntries(formData.entries());
+
+  try {
+    const res = await fetch('/guardar-itinerario', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+      credentials: 'include'
+    });
+
+    const data = await res.json();
+    if (!data.ok) {
+      showAlert('❌ ' + (data.msg === 'campos_vacios' ? 'Completa todos los campos.' : 'No se pudo guardar.'), 'error');
+      return;
+    }
+
+    showAlert('✅ Itinerario guardado');
+    form.reset();
+
+    if (data.itinerario) {
+      const current = document.querySelectorAll('.itinerario-item');
+      const first = current.length === 0;
+      if (first) {
+        document.getElementById('itinerariosContainer').innerHTML = '';
+      }
+      const itemHTML = crearItemItinerario(data.itinerario);
+      document.getElementById('itinerariosContainer').insertAdjacentHTML('afterbegin', itemHTML);
+    }
+
+  } catch (err) {
+    console.error(err);
+    showAlert('❌ Error de red al guardar.', 'error');
+  }
+});
+</script>
 </body>
 </html>
