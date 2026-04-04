@@ -5,7 +5,11 @@
 <title>Inicio - TravelAI</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
-body{background:#f4f6fb;}
+body{background:white;color:#333;}
+.grid-overlay{display:none;}
+@keyframes bgPulse{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+@keyframes gridFlow{0%{transform:translate(0,0);}50%{transform:translate(10px,10px);}100%{transform:translate(0,0);}}
+.navbar{z-index:10;position:relative;}
 
 /* NAVBAR */
 .navbar {
@@ -38,24 +42,22 @@ body{background:#f4f6fb;}
 .logout-btn:hover{background:#dc2626;}
 
 /* HERO */
-.hero{margin:104px 80px 0;height:290px;border-radius:22px;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;position:relative;overflow:hidden;}
-.hero::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(139,92,246,0.35) 0%,transparent 70%);top:-120px;left:-80px;animation:floatBubble 8s ease-in-out infinite;}
-.hero::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(249,115,22,0.3) 0%,transparent 70%);bottom:-80px;right:-60px;animation:floatBubble 10s ease-in-out infinite reverse;}
+.hero{margin:104px 80px 0;height:150px;border-radius:22px;background:linear-gradient(135deg,#4facfe,#00f2fe);display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;position:relative;overflow:hidden;z-index:2;}
+.hero::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(79,172,254,0.35) 0%,transparent 70%);top:-120px;left:-80px;animation:floatBubble 8s ease-in-out infinite;}
+.hero::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(0,242,254,0.3) 0%,transparent 70%);bottom:-80px;right:-60px;animation:floatBubble 10s ease-in-out infinite reverse;}
 @keyframes floatBubble{0%,100%{transform:translate(0,0);}50%{transform:translate(30px,20px);}}
-.hero-title{font-size:34px;font-weight:800;z-index:1;text-align:center;margin-bottom:28px;background:linear-gradient(90deg,#fff 0%,#c4b5fd 50%,#fb923c 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-title{font-size:34px;font-weight:800;z-index:1;text-align:center;margin-bottom:28px;background:linear-gradient(90deg,#fff 0%,#e0f7ff 50%,#b3e5fc 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
 .hero-search{display:flex;z-index:1;width:520px;max-width:90%;box-shadow:0 0 28px rgba(255,140,0,0.45),0 8px 30px rgba(0,0,0,0.5);border-radius:14px;outline:2px solid rgba(255,165,0,0.35);}
-.hero-search input{flex:1;padding:14px 20px;border:none;border-radius:14px 0 0 14px;font-size:15px;outline:none;background:rgba(255,255,255,0.15);color:#fff;backdrop-filter:blur(12px);border:1px solid rgba(255,140,0,0.8);box-shadow:0 0 14px rgba(255,165,0,0.8);}
+.hero-search input{flex:1;padding:14px 20px;border:none;border-radius:14px;font-size:15px;outline:none;background:rgba(255,255,255,0.15);color:#fff;backdrop-filter:blur(12px);border:1px solid rgba(255,140,0,0.8);box-shadow:0 0 14px rgba(255,165,0,0.8);}
 .hero-search input::placeholder{color:rgba(255,220,170,0.9);}
-.hero-search button{padding:14px 22px;background:linear-gradient(90deg,#ff7a18,#ffbf6b);border:none;border-radius:0 14px 14px 0;color:#0f0e17;font-size:20px;cursor:pointer;transition:all 0.2s;box-shadow:0 0 14px rgba(255,165,0,0.95);}
-.hero-search button:hover{transform:scale(1.02);box-shadow:0 0 22px rgba(255,165,0,1);}
 
 /* MENSAJES */
 .msg{padding:12px 20px;border-radius:10px;margin:20px 80px;font-size:14px;font-weight:500;}
 
 /* CONTAINER */
 .container{padding:0 80px 60px 80px;}
-.welcome{font-size:26px;font-weight:bold;margin-top:30px;}
-.subtitle{color:#6b7280;margin-top:5px;}
+.welcome{font-size:26px;font-weight:bold;margin-top:30px;color:#333;}
+.subtitle{color:#666;margin-top:5px;}
 
 /* STATS */
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:30px;}
@@ -66,7 +68,7 @@ body{background:#f4f6fb;}
 /* DESTINOS */
 .destinos{margin-top:50px;}
 .destinos-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
-.destinos-header h2{font-size:20px;font-weight:700;}
+.destinos-header h2{font-size:20px;font-weight:700;color:#333;}
 .destinos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:25px;}
 .destino-card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.08);transition:transform 0.2s,box-shadow 0.2s;}
 .destino-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(0,0,0,0.13);}
@@ -118,10 +120,6 @@ body{background:#f4f6fb;}
 
 <div class="hero">
   <div class="hero-title">✈️ Descubre tu próximo destino</div>
-  <div class="hero-search">
-    <input type="text" id="heroSearch" placeholder="Busca un destino... ej: Cartagena, Medellín" />
-    <button onclick="filtrarDestinos()">🔍</button>
-  </div>
 </div>
 
 <% if (typeof query !== 'undefined') { %>
@@ -138,7 +136,7 @@ body{background:#f4f6fb;}
   <div class="cards">
     <div class="card"><h3>Reservas activas</h3><p><%= stats?.reservas || 0 %></p></div>
     <div class="card"><h3>Itinerarios</h3><p><%= stats?.itinerarios || 0 %></p></div>
-    <div class="card"><h3>Recomendaciones</h3><p>8</p></div>
+    <div class="card"><h3>Recomendaciones</h3><p><%= destinos?.length || 4 %></p></div>
   </div>
 
   <div class="destinos">
@@ -180,92 +178,111 @@ body{background:#f4f6fb;}
 <% } %>
 
 <script>
-let mapFake
-let todosLosLugares = []
-let reservaPendiente = null
+let todosLosLugares = <%- JSON.stringify(destinos || []) %>;
+let reservaPendiente = null;
 
-document.getElementById('heroSearch').addEventListener('keydown',(e)=>{ if(e.key==='Enter') filtrarDestinos() })
+function renderLugares(lugares) {
+  const container = document.getElementById('destinosContainer');
+  container.innerHTML = '';
 
-function filtrarDestinos(){
-  const q = document.getElementById('heroSearch').value.toLowerCase().trim()
-  const container = document.getElementById('destinosContainer')
-  if(!q){ renderLugares(todosLosLugares); return }
-  const filtrados = todosLosLugares.filter(l=>
-    l.name.toLowerCase().includes(q)||(l.formatted_address||'').toLowerCase().includes(q)
-  )
-  if(filtrados.length===0){
-    container.innerHTML=`<p style="color:#6b7280;grid-column:1/-1;padding:20px 0;">Sin resultados para "<strong>${q}</strong>"</p>`
-    document.getElementById('contadorDestinos').textContent='0 resultados'
-  } else { renderLugares(filtrados) }
+  if (!Array.isArray(lugares) || lugares.length === 0) {
+    document.getElementById('contadorDestinos').textContent = '0 recomendaciones';
+    container.innerHTML = '<p style="color:#6b7280;grid-column:1/-1;padding:20px 0;">No hay recomendaciones disponibles</p>';
+    return;
+  }
+
+  document.getElementById('contadorDestinos').textContent = lugares.length + ' recomendaciones';
+  lugares.forEach(lugar => crearCard(lugar));
 }
 
-function renderLugares(lista){
-  const container=document.getElementById('destinosContainer')
-  container.innerHTML=''
-  document.getElementById('contadorDestinos').textContent=lista.length+' lugares'
-  lista.forEach(lugar=>crearCard(lugar))
-}
+function crearCard(lugar) {
+  const container = document.getElementById('destinosContainer');
+  const title = lugar.name || lugar.nombre || lugar.lugar || lugar.destino || 'Destino recomendado';
+  const description = lugar.description || lugar.descripcion || lugar.summary || 'Descripción no disponible';
+  const rating = lugar.rating || lugar.puntuacion || 'N/A';
+  const price = lugar.price || lugar.precio || 'Precio estimado';
+  const imgUrl = lugar.image_url || lugar.image || lugar.imagen || lugar.foto || 'https://via.placeholder.com/300x170?text=Sin+imagen';
+  const lat = lugar.lat || lugar.latitude || 0;
+  const lng = lugar.lng || lugar.longitude || 0;
 
-function iniciarHome(){
-  mapFake=new google.maps.Map(document.getElementById("mapFake"),{center:{lat:0,lng:0},zoom:2})
-  navigator.geolocation.getCurrentPosition(
-    (pos)=>cargarLugares({lat:pos.coords.latitude,lng:pos.coords.longitude}),
-    ()=>{ document.getElementById("destinosContainer").innerHTML="<p style='color:#6b7280;'>📍 Activa tu ubicación para ver recomendaciones</p>" }
-  )
-}
-
-function cargarLugares(ubicacion){
-  const service=new google.maps.places.PlacesService(mapFake)
-  service.textSearch({location:ubicacion,radius:5000,query:"lugares turísticos"},(results,status)=>{
-    if(status==="OK"){
-      todosLosLugares=results.slice(0,8)
-      renderLugares(todosLosLugares)
-    } else {
-      document.getElementById("destinosContainer").innerHTML="<p style='color:#6b7280;'>No se encontraron lugares</p>"
-    }
-  })
-}
-
-function crearCard(lugar){
-  const container=document.getElementById("destinosContainer")
-  let foto="https://via.placeholder.com/300x170?text=Sin+imagen"
-  if(lugar.photos&&lugar.photos.length>0) foto=lugar.photos[0].getUrl({maxWidth:400})
-  const lat=lugar.geometry.location.lat()
-  const lng=lugar.geometry.location.lng()
-  const card=document.createElement("div")
-  card.className="destino-card"
-  card.innerHTML=`
-    <img src="${foto}" alt="${lugar.name}">
+  const card = document.createElement('div');
+  card.className = 'destino-card';
+  card.innerHTML = `
+    <img src="${imgUrl}" alt="${title}">
     <div class="destino-content">
-      <h3>${lugar.name}</h3>
-      <p>📍 ${lugar.formatted_address||"Ubicación no disponible"}</p>
-      <div class="precio">⭐ ${lugar.rating||'N/A'} &nbsp;·&nbsp; 💰 Precio estimado</div>
-      <button class="reservar-btn" onclick="abrirModal('${lugar.name.replace(/'/g,"\\'")}',${lat},${lng})">🏨 Reservar</button>
-    </div>`
-  container.appendChild(card)
+      <h3>${title}</h3>
+      <p>${description}</p>
+      <div class="precio">⭐ ${rating} &nbsp;·&nbsp; 💰 ${price}</div>
+      <button class="reservar-btn" onclick="abrirModal('${title.replace(/'/g, "\\'")}', ${lat}, ${lng})">🏨 Reservar</button>
+    </div>
+  `;
+  container.appendChild(card);
 }
 
-function abrirModal(nombre,lat,lng){
-  reservaPendiente={nombre,lat,lng}
-  document.getElementById('modalNombre').textContent=nombre
-  document.getElementById('modalConfirm').classList.add('active')
+function abrirModal(nombre, lat, lng) {
+  reservaPendiente = { nombre, lat, lng };
+  document.getElementById('modalNombre').textContent = nombre;
+  document.getElementById('modalConfirm').classList.add('active');
 }
 
-function cerrarModal(){
-  reservaPendiente=null
-  document.getElementById('modalConfirm').classList.remove('active')
+function cerrarModal() {
+  reservaPendiente = null;
+  document.getElementById('modalConfirm').classList.remove('active');
 }
 
-function confirmarReserva(){
-  if(!reservaPendiente) return
-  document.getElementById('modalConfirm').classList.remove('active')
-  window.location.href=`/reserva?nombre=${encodeURIComponent(reservaPendiente.nombre)}&lat=${reservaPendiente.lat}&lng=${reservaPendiente.lng}`
+function confirmarReserva() {
+  if (!reservaPendiente) return;
+  document.getElementById('modalConfirm').classList.remove('active');
+  window.location.href = `/reserva?nombre=${encodeURIComponent(reservaPendiente.nombre)}&lat=${reservaPendiente.lat}&lng=${reservaPendiente.lng}`;
 }
 
-document.getElementById('modalConfirm').addEventListener('click',function(e){ if(e.target===this) cerrarModal() })
-window.onload=iniciarHome
+document.getElementById('modalConfirm').addEventListener('click', function(e) { if (e.target === this) cerrarModal(); });
+
+window.addEventListener('DOMContentLoaded', function() {
+  if (!Array.isArray(todosLosLugares) || todosLosLugares.length === 0) {
+    todosLosLugares = [
+      {
+        name: 'Cartagena',
+        description: 'Murallas coloniales, playas y vida nocturna vibrante.',
+        rating: '4.9',
+        price: '$$',
+        image_url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+        lat: 10.3910,
+        lng: -75.4794
+      },
+      {
+        name: 'Medellín',
+        description: 'Cultura moderna, parques y clima eterno de primavera.',
+        rating: '4.8',
+        price: '$$',
+        image_url: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80',
+        lat: 6.2442,
+        lng: -75.5812
+      },
+      {
+        name: 'Parque Tayrona',
+        description: 'Playas naturales y senderos increíbles en la costa norte.',
+        rating: '4.7',
+        price: '$$$',
+        image_url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+        lat: 11.2225,
+        lng: -73.8969
+      },
+      {
+        name: 'Eje Cafetero',
+        description: 'Paisajes verdes, cafés premiados y rutas de montaña.',
+        rating: '4.8',
+        price: '$$',
+        image_url: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=800&q=80',
+        lat: 4.5709,
+        lng: -75.2970
+      }
+    ];
+  }
+
+  renderLugares(todosLosLugares);
+});
 </script>
 
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD02dyDDFGLmzpLgXIo0PYXohJjglqRGsU&libraries=places" async defer></script>
 </body>
 </html>
