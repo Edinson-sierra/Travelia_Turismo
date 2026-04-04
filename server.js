@@ -140,6 +140,55 @@ app.post("/auth/session", async (req, res) => {
 });
 
 // ==========================
+// FORGOT PASSWORD
+// ==========================
+app.get("/forgot-password", (req, res) => res.render("forgot", { query: req.query }));
+
+app.post("/forgot-password", async (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.redirect("/forgot-password?msg=campos_vacios");
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: "http://localhost:3000/update-password"
+  });
+
+  if (error) return res.redirect("/forgot-password?msg=error");
+
+  res.redirect("/forgot-password?msg=email_enviado");
+});
+
+// ==========================
+// UPDATE PASSWORD
+// ==========================
+app.get("/update-password", (req, res) => res.render("update-password"));
+
+app.post("/update-password", async (req, res) => {
+  const { password, access_token, refresh_token } = req.body;
+  if (!password || !access_token) return res.send("Error: datos incompletos");
+
+  const { data, error } = await supabase.auth.setSession({
+    access_token,
+    refresh_token
+  });
+
+  if (error) return res.send("Error de sesión: " + error.message);
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password
+  });
+
+  if (updateError) return res.send("Error actualizando contraseña: " + updateError.message);
+
+  res.send(`
+    <div style="text-align:center; padding:50px; font-family:Arial;">
+      <h2>✅ Contraseña actualizada exitosamente</h2>
+      <p>Tu contraseña ha sido cambiada. Ahora puedes iniciar sesión.</p>
+      <a href="/login" style="color:#4facfe; text-decoration:none; font-weight:bold;">Ir al login</a>
+    </div>
+  `);
+});
+
+// ==========================
 // HOME
 // ==========================
 app.get("/home", async (req, res) => {
