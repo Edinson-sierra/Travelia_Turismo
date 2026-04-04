@@ -4,88 +4,329 @@
 <meta charset="UTF-8">
 <title>Registro - TravelAI</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Arial, sans-serif; }
 
-body {
-  height:100vh; display:flex; justify-content:center; align-items:center;
-  background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
-  url("https://images.unsplash.com/photo-1501785888041-af3ef285b470");
-  background-size:cover; background-position:center; background-attachment:fixed;
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
 }
 
-.register-box {
-  width:400px; padding:45px; border-radius:20px;
-  background:rgba(255,255,255,0.1); backdrop-filter:blur(15px);
-  border:1px solid rgba(255,255,255,0.2);
-  box-shadow:0 20px 40px rgba(0,0,0,0.3);
-  text-align:center; animation:fadeUp 0.8s ease;
+/* FONDO */
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle at 20% 20%, #30e3f2 0%, #1ea8d2 25%, #0f5b7f 60%, #07192f 100%);
+background-size:200% 200%;
+animation:bgPulse 14s ease infinite;
+position:relative;
+overflow:hidden;
 }
 
-@keyframes fadeUp {
-  from { opacity:0; transform:translateY(40px); }
-  to   { opacity:1; transform:translateY(0); }
+body::before{
+content:'';
+position:absolute;
+width:600px;
+height:600px;
+background:radial-gradient(circle,rgba(79,172,254,0.3) 0%,transparent 70%);
+top:-150px;
+left:-150px;
+animation:floatBubble 10s ease-in-out infinite;
 }
 
-.tabs { display:flex; justify-content:space-around; margin-bottom:30px; font-weight:600; font-size:15px; }
-.tabs a { text-decoration:none; color:#ccc; padding-bottom:5px; position:relative; transition:0.3s; }
-.tabs a:hover { color:white; }
-.tabs .active { color:white; }
-.tabs .active::after {
-  content:""; position:absolute; width:100%; height:3px;
-  background:#ff5a5f; bottom:-6px; left:0; border-radius:5px;
+body::after{
+content:'';
+position:absolute;
+width:500px;
+height:500px;
+background:radial-gradient(circle,rgba(0,242,254,0.25) 0%,transparent 70%);
+bottom:-100px;
+right:-100px;
+animation:floatBubble 12s ease-in-out infinite reverse;
 }
 
-.input-group { margin-bottom:20px; position:relative; }
-.input-group input {
-  width:100%; padding:13px; border-radius:12px; border:none;
-  outline:none; font-size:14px; background:rgba(255,255,255,0.9); transition:0.3s;
-}
-.input-group input:focus { transform:scale(1.02); box-shadow:0 5px 15px rgba(0,0,0,0.2); }
-
-.toggle-password {
-  position:absolute; right:12px; top:50%;
-  transform:translateY(-50%); cursor:pointer; color:#555; font-size:14px;
+@keyframes bgPulse{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
 }
 
-.register-btn {
-  width:100%; padding:14px; border:none; border-radius:30px;
-  font-size:15px; font-weight:bold; color:white; cursor:pointer;
-  background:linear-gradient(135deg,#ff7e5f,#ff5a5f); transition:0.3s;
+@keyframes floatBubble{
+0%,100%{transform:translate(0,0);}
+50%{transform:translate(30px,20px);}
 }
-.register-btn:hover { transform:translateY(-3px) scale(1.03); box-shadow:0 10px 20px rgba(0,0,0,0.3); }
 
-.divider {
-  margin:25px 0; display:flex; align-items:center; color:#ddd; font-size:13px;
+.grid-overlay{
+position:absolute;
+inset:0;
+background-image:linear-gradient(to right, rgba(150,255,255,0.16) 1px, transparent 1px),
+linear-gradient(to bottom, rgba(150,255,255,0.16) 1px, transparent 1px);
+background-size:28px 28px;
+opacity:0.5;
+z-index:1;
+animation:gridFlow 20s linear infinite;
+pointer-events:none;
 }
-.divider::before, .divider::after { content:""; flex:1; height:1px; background:#ddd; margin:0 10px; }
 
-.social-login { display:flex; flex-direction:column; gap:10px; }
-.google-btn {
-  display:flex; align-items:center; justify-content:center; gap:10px;
-  padding:12px; border-radius:10px; text-decoration:none;
-  font-weight:600; background:white; color:#444; transition:0.3s;
+@keyframes gridFlow{
+0%{transform:translate(0,0);}
+50%{transform:translate(10px,10px);}
+100%{transform:translate(0,0);}
 }
-.google-btn:hover { background:#f3f3f3; }
-.social-login img { width:18px; }
 
-/* Mensaje de feedback */
-.msg-box {
-  padding:10px 15px; border-radius:10px;
-  margin-bottom:15px; font-size:13px; font-weight:600;
+/* CAJA REGISTER */
+
+.register-box{
+width:380px;
+padding:40px;
+border-radius:25px;
+background:rgba(255,255,255,0.95);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,0.3);
+box-shadow:0 15px 35px rgba(0,0,0,0.15);
+text-align:center;
+animation:slideIn 0.8s ease;
+position:relative;
+z-index:2;
 }
-.msg-error   { background:rgba(255,90,95,0.2);  color:#ff5a5f; }
-.msg-warning { background:rgba(255,200,0,0.2);  color:#b8860b; }
-.msg-success { background:rgba(0,200,100,0.2);  color:#00c864; }
+
+@keyframes slideIn{
+from{
+opacity:0;
+transform:translateY(30px) scale(0.95);
+}
+to{
+opacity:1;
+transform:translateY(0) scale(1);
+}
+}
+
+/* LOGO */
+
+.logo{
+font-size:28px;
+font-weight:800;
+color:#4facfe;
+margin-bottom:10px;
+background:linear-gradient(90deg,#4facfe,#00f2fe);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+font-size:14px;
+color:#666;
+margin-bottom:30px;
+}
+
+/* TABS */
+
+.tabs{
+display:flex;
+justify-content:space-around;
+margin-bottom:30px;
+font-weight:600;
+font-size:15px;
+background:#f8f9fa;
+border-radius:15px;
+padding:5px;
+}
+
+.tabs a{
+text-decoration:none;
+color:#666;
+padding:10px 20px;
+border-radius:10px;
+transition:0.3s;
+flex:1;
+text-align:center;
+}
+
+.tabs .active{
+color:#fff;
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+/* MENSAJES */
+
+.msg-box{
+padding:12px 15px;
+border-radius:12px;
+margin-bottom:20px;
+font-size:13px;
+font-weight:600;
+}
+
+/* INPUTS */
+
+.input-group{
+margin-bottom:20px;
+position:relative;
+}
+
+.input-group input{
+width:100%;
+padding:13px 18px;
+border-radius:15px;
+border:2px solid #e1e5e9;
+outline:none;
+font-size:14px;
+transition:0.3s;
+background:#f8f9fa;
+}
+
+.input-group input:focus{
+border-color:#4facfe;
+box-shadow:0 0 0 3px rgba(79,172,254,0.1);
+background:#fff;
+}
+
+.toggle-password{
+position:absolute;
+right:15px;
+top:50%;
+transform:translateY(-50%);
+cursor:pointer;
+color:#999;
+font-size:18px;
+}
+
+/* BOTON REGISTER */
+
+.register-btn{
+width:100%;
+padding:14px;
+border-radius:22px;
+border:none;
+font-size:15px;
+font-weight:700;
+color:#fff;
+cursor:pointer;
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+transition:0.3s;
+box-shadow:0 4px 15px rgba(79,172,254,0.3);
+}
+
+.register-btn:hover{
+transform:translateY(-2px);
+box-shadow:0 8px 25px rgba(79,172,254,0.4);
+}
+
+/* SEPARADOR */
+
+.divider{
+margin:30px 0;
+display:flex;
+align-items:center;
+color:#999;
+font-size:13px;
+}
+
+.divider::before,
+.divider::after{
+content:"";
+flex:1;
+height:1px;
+background:#e1e5e9;
+margin:0 15px;
+}
+
+/* LOGIN SOCIAL */
+
+.social-login{
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+.google-btn{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:12px;
+padding:14px;
+border-radius:15px;
+text-decoration:none;
+font-weight:600;
+color:#444;
+background:#fff;
+border:1px solid #e1e5e9;
+transition:0.3s;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.google-btn:hover{
+background:#f8f9fa;
+transform:translateY(-1px);
+box-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+.loading-overlay{
+position:fixed;
+inset:0;
+background:rgba(15,14,23,0.75);
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+gap:14px;
+backdrop-filter:blur(4px);
+opacity:0;
+pointer-events:none;
+transition:opacity 0.25s ease;
+}
+
+.loading-overlay.show{
+opacity:1;
+pointer-events:auto;
+}
+
+.spinner{
+width:48px;
+height:48px;
+border:5px solid rgba(255,255,255,0.3);
+border-top-color:#4facfe;
+border-radius:50%;
+animation:spin 0.8s linear infinite;
+}
+
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.loading-text{
+color:#fff;
+font-size:15px;
+font-weight:600;
+}
+
+.social-login img{
+width:20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width:480px){
+.register-box{
+width:90%;
+padding:40px 30px;
+}
+}
+
 </style>
 </head>
 
 <body>
 <div class="register-box">
 
-  <div class="tabs">
-    <a href="/register" class="active">Regístrate</a>
-    <a href="/login">Inicia sesión</a>
-  </div>
+<div class="logo">Travel <span>IA</span></div>
+<div class="subtitle">Únete a la aventura</div>
+
+<div class="tabs">
+<a href="/register" class="active">Regístrate</a>
+<a href="/login">Inicia sesión</a>
+</div>
 
   <!-- ✅ MENSAJES DE FEEDBACK -->
   <% if (query && query.msg) { %>
@@ -112,7 +353,7 @@ body {
     </div>
   <% } %>
 
-  <form action="/register" method="POST">
+  <form id="registerForm" action="/register" method="POST">
 
     <div class="input-group">
       <input type="email" name="email" placeholder="Correo electrónico" required>
@@ -138,11 +379,27 @@ body {
   </div>
 
 </div>
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner"></div>
+  <div id="loadingText" class="loading-text">Registrando cuenta...</div>
+</div>
 
 <script>
 function togglePassword() {
   const input = document.getElementById("password")
   input.type = input.type === "password" ? "text" : "password"
+}
+
+const registerForm = document.getElementById('registerForm');
+if (registerForm) {
+  registerForm.addEventListener('submit', function(event) {
+    event.preventDefault();
+    document.getElementById('loadingText').textContent = 'Registrando cuenta...';
+    document.getElementById('loadingOverlay').classList.add('show');
+    window.requestAnimationFrame(() => {
+      setTimeout(() => registerForm.submit(), 50);
+    });
+  });
 }
 </script>
 </body>
