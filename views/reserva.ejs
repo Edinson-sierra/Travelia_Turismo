@@ -80,7 +80,8 @@ body{ background:#f4f6fb; min-height:100vh; }
 .reservas-list{ padding:8px 28px 24px; max-height:560px; overflow-y:auto; }
 .reservas-list::-webkit-scrollbar{ width:4px; }
 .reservas-list::-webkit-scrollbar-thumb{ background:#e5e7eb; border-radius:4px; }
-.reserva-item{ display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid #f9fafb; transition:opacity 0.3s, transform 0.3s; }
+.reserva-item{ display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid #f9fafb; transition:opacity 0.3s, transform 0.3s; cursor:pointer; }
+.reserva-item:hover{ background:rgba(99,102,241,0.05); border-radius:8px; }
 .reserva-item:last-child{ border-bottom:none; }
 .reserva-dot{ width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
 .reserva-dot.activa{ background:#ede9fe; }
@@ -114,6 +115,23 @@ body{ background:#f4f6fb; min-height:100vh; }
 .btn-modal-back{ flex:1; padding:12px; border-radius:10px; border:1px solid #e5e7eb; background:white; color:#374151; font-size:14px; font-weight:600; cursor:pointer; }
 .btn-modal-del{ flex:1; padding:12px; border-radius:10px; border:none; background:#ef4444; color:white; font-size:14px; font-weight:700; cursor:pointer; }
 .btn-modal-del:hover{ background:#dc2626; }
+.modal-detalles-overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); z-index:998; align-items:center; justify-content:center; }
+.modal-detalles-overlay.show{ display:flex; }
+.modal-detalles{ background:white; border-radius:22px; padding:32px; max-width:500px; width:90%; max-height:90vh; overflow-y:auto; box-shadow:0 24px 60px rgba(0,0,0,0.2); animation:slideUp 0.25s ease; }
+.modal-detalles-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:2px solid #f3f4f6; padding-bottom:16px; }
+.modal-detalles-header h2{ font-size:20px; font-weight:800; color:#111827; margin:0; }
+.modal-close-btn{ background:none; border:none; font-size:24px; cursor:pointer; color:#9ca3af; }
+.modal-close-btn:hover{ color:#111827; }
+.detail-row{ display:grid; grid-template-columns:140px 1fr; gap:16px; margin-bottom:16px; padding:12px 0; border-bottom:1px solid #f3f4f6; }
+.detail-row:last-child{ border-bottom:none; }
+.detail-label{ font-size:13px; font-weight:700; color:#9ca3af; text-transform:uppercase; letter-spacing:.5px; }
+.detail-value{ font-size:14px; font-weight:600; color:#111827; }
+.detail-value.highlight{ color:#6366f1; font-weight:700; }
+.modal-actions{ display:flex; gap:12px; margin-top:24px; }
+.btn-close-modal{ flex:1; padding:12px; border:1px solid #e5e7eb; border-radius:10px; background:white; color:#374151; font-weight:600; cursor:pointer; }
+.btn-close-modal:hover{ background:#f9fafb; }
+.btn-cancel-modal{ flex:1; padding:12px; border:none; border-radius:10px; background:#ef4444; color:white; font-weight:700; cursor:pointer; }
+.btn-cancel-modal:hover{ background:#dc2626; }
 @media(max-width:768px){ .page{ grid-template-columns:1fr; } .navbar{ padding:0 20px; } .nav-center{ display:none; } }
 </style>
 </head>
@@ -128,13 +146,28 @@ body{ background:#f4f6fb; min-height:100vh; }
     <a href="/reserva" class="active">Reservas</a>
     <a href="/chatbot">Chat <span class="nav-badge">IA</span></a>
   </div>
-  <div class="nav-right"><form action="/logout" method="GET"><button class="logout-btn">Salir</button></form></div>
+  <div class="nav-right"><form id="logoutForm" action="/logout" method="GET"><button type="button" class="logout-btn" onclick="confirmarLogout(event)">Salir</button></form></div>
 </div>
 
 <div id="alertModal" class="alert-modal">
   <div class="alert-modal-content">
     <p id="alertModalText"></p>
     <button class="close-btn" onclick="hideAlertModal()">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL DETALLES DE RESERVA -->
+<div id="detallesModal" class="modal-detalles-overlay">
+  <div class="modal-detalles">
+    <div class="modal-detalles-header">
+      <h2>📍 Detalles de la Reserva</h2>
+      <button class="modal-close-btn" onclick="cerrarDetalles()">✕</button>
+    </div>
+    <div id="detallesContent"></div>
+    <div class="modal-actions">
+      <button class="btn-close-modal" onclick="cerrarDetalles()">Volver</button>
+      <button class="btn-cancel-modal" id="btnCancelarDet" style="display:none;" onclick="confirmarCancelarDet()">Cancelar Reserva</button>
+    </div>
   </div>
 </div>
 
@@ -214,7 +247,7 @@ body{ background:#f4f6fb; min-height:100vh; }
         const fi=new Date(r.fecha_inicio).toLocaleDateString('es-CO',{day:'2-digit',month:'short'});
         const ff=new Date(r.fecha_fin).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
       %>
-      <div class="reserva-item" id="reserva-<%= r.id %>">
+      <div class="reserva-item" id="reserva-<%= r.id %>" data-id="<%= r.id %>" data-lugar="<%= r.lugar %>" data-inicio="<%= r.fecha_inicio %>" data-fin="<%= r.fecha_fin %>" data-lat="<%= r.lat %>" data-lng="<%= r.lng %>" onclick="abrirDetallesV2(this)">
         <div class="reserva-dot <%= activa?'activa':'pasada' %>"><%= activa?'✈️':'✅' %></div>
         <div class="reserva-info">
           <div class="reserva-lugar"><%= r.lugar %></div>
@@ -223,7 +256,7 @@ body{ background:#f4f6fb; min-height:100vh; }
         <div class="reserva-right">
           <span class="badge <%= activa?'activa':'pasada' %>"><%= activa?'Activa':'Pasada' %></span>
           <% if (activa && r.id) { %>
-          <button class="btn-cancel-reserva" data-rid="<%= r.id %>" data-lugar="<%= r.lugar %>" onclick="abrirModal(this)">Cancelar</button>
+          <button class="btn-cancel-reserva" data-rid="<%= r.id %>" data-lugar="<%= r.lugar %>" onclick="event.stopPropagation(); abrirModal(this)">Cancelar</button>
           <% } %>
         </div>
       </div>
@@ -337,6 +370,106 @@ async function ejecutarCancelacion(){
     console.error("❌ Error:", e);
     document.getElementById("loadingOverlay").classList.remove("show");
     showAlertModal("Error de conexión: " + e.message, true);
+  }
+}
+
+function abrirDetalles(id, lugar, fechaInicio, fechaFin, lat, lng) {
+  const inicio = new Date(fechaInicio);
+  const fin = new Date(fechaFin);
+  const dias = Math.ceil((fin - inicio) / (1000 * 60 * 60 * 24));
+  
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const activa = fin >= hoy;
+  
+  const fiF = inicio.toLocaleDateString('es-CO', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  const ffF = fin.toLocaleDateString('es-CO', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  
+  const html = `
+    <div class="detail-row">
+      <div class="detail-label">ID</div>
+      <div class="detail-value">${id}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Destino</div>
+      <div class="detail-value highlight">${lugar}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Inicio</div>
+      <div class="detail-value">${fiF}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Fin</div>
+      <div class="detail-value">${ffF}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Duración</div>
+      <div class="detail-value">${dias} día${dias !== 1 ? 's' : ''}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Ubicación</div>
+      <div class="detail-value">${lat}, ${lng}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Estado</div>
+      <div class="detail-value" style="color: ${activa ? '#10b981' : '#9ca3af'}">${activa ? '✈️ Activa' : '✅ Pasada'}</div>
+    </div>
+  `;
+  
+  document.getElementById('detallesContent').innerHTML = html;
+  
+  const btnCancelar = document.getElementById('btnCancelarDet');
+  if (activa) {
+    btnCancelar.style.display = 'block';
+    btnCancelar.setAttribute('data-id', id);
+    btnCancelar.setAttribute('data-lugar', lugar);
+  } else {
+    btnCancelar.style.display = 'none';
+  }
+  
+  document.getElementById('detallesModal').classList.add('show');
+}
+
+function abrirDetallesV2(element) {
+  const id = element.getAttribute('data-id');
+  const lugar = element.getAttribute('data-lugar');
+  const inicio = element.getAttribute('data-inicio');
+  const fin = element.getAttribute('data-fin');
+  const lat = element.getAttribute('data-lat');
+  const lng = element.getAttribute('data-lng');
+  
+  abrirDetalles(id, lugar, inicio, fin, lat, lng);
+}
+
+function cerrarDetalles() {
+  document.getElementById('detallesModal').classList.remove('show');
+}
+
+// Cerrar modal al clickear fuera
+document.addEventListener('DOMContentLoaded', () => {
+  const modalDet = document.getElementById('detallesModal');
+  if (modalDet) {
+    modalDet.addEventListener('click', (e) => {
+      if (e.target === modalDet) cerrarDetalles();
+    });
+  }
+});
+
+function confirmarCancelarDet() {
+  const id = document.getElementById('btnCancelarDet').getAttribute('data-id');
+  const lugar = document.getElementById('btnCancelarDet').getAttribute('data-lugar');
+  cerrarDetalles();
+  setTimeout(() => {
+    abrirModal({
+      getAttribute: (attr) => attr === 'data-rid' ? id : (attr === 'data-lugar' ? lugar : null)
+    });
+  }, 300);
+}
+
+function confirmarLogout(event) {
+  event.preventDefault();
+  const confirmar = confirm('¿Deseas cerrar sesión?');
+  if (confirmar) {
+    document.getElementById('logoutForm').submit();
   }
 }
 </script>
