@@ -133,6 +133,27 @@ border-radius:12px;
 margin-bottom:20px;
 font-size:13px;
 font-weight:600;
+border: 1px solid;
+}
+
+.msg-error {
+background: linear-gradient(135deg, rgba(255,90,95,0.2), rgba(255,60,60,0.15));
+color: #dc2626;
+border-color: #ff5a5f;
+font-weight: 700;
+box-shadow: 0 2px 8px rgba(255,90,95,0.2);
+}
+
+.msg-warning {
+background: rgba(255,200,0,0.15);
+color: #b8860b;
+border-color: rgba(255,200,0,0.3);
+}
+
+.msg-success {
+background: rgba(0,200,100,0.15);
+color: #00c864;
+border-color: rgba(0,200,100,0.3);
 }
 
 /* INPUTS */
@@ -326,37 +347,25 @@ padding:40px 30px;
 
   <% 
     let msgTexto = ""
-    let msgColor = "rgba(255,90,95,0.2)"
-    let msgTextColor = "#ff5a5f"
+    let msgClase = "msg-error"
 
     if (query.msg === "credenciales") {
       msgTexto = "❌ Email o contraseña incorrectos"
     } else if (query.msg === "no_confirmado") {
       msgTexto = "📧 Confirma tu email antes de entrar"
-      msgColor = "rgba(255,200,0,0.2)"
-      msgTextColor = "#b8860b"
+      msgClase = "msg-warning"
     } else if (query.msg === "campos_vacios") {
       msgTexto = "⚠️ Completa todos los campos"
-      msgColor = "rgba(255,200,0,0.2)"
-      msgTextColor = "#b8860b"
+      msgClase = "msg-warning"
     } else if (query.msg === "confirma_email") {
       msgTexto = "📧 Te enviamos un email de confirmación"
-      msgColor = "rgba(0,200,100,0.2)"
-      msgTextColor = "#00c864"
+      msgClase = "msg-success"
     } else {
       msgTexto = "❌ Ocurrió un error. Intenta de nuevo"
     }
   %>
 
-  <div style="
-    padding: 10px 15px;
-    border-radius: 10px;
-    margin-bottom: 15px;
-    font-size: 13px;
-    font-weight: 600;
-    background: <%= msgColor %>;
-    color: <%= msgTextColor %>;
-  ">
+  <div class="msg <%= msgClase %>" id="messageBox">
     <%= msgTexto %>
   </div>
 
@@ -406,16 +415,97 @@ function togglePassword(){
   input.type = input.type === "password" ? "text" : "password";
 }
 
+// Bloquear si hay error
+window.addEventListener('DOMContentLoaded', function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const msg = urlParams.get('msg');
+  
+  if (msg === 'credenciales' || msg === 'no_confirmado' || msg === 'campos_vacios') {
+    const emailInput = document.querySelector('input[name="email"]');
+    const passwordInput = document.querySelector('input[name="password"]');
+    
+    // Limpiar campos
+    if (emailInput) emailInput.value = '';
+    if (passwordInput) passwordInput.value = '';
+    
+    // Enfocar email y resaltar con borde rojo si es error de credenciales
+    if (emailInput) {
+      emailInput.focus();
+      if (msg === 'credenciales') {
+        emailInput.style.borderColor = '#ff5a5f';
+        emailInput.style.boxShadow = '0 0 0 3px rgba(255,90,95,0.15)';
+        if (passwordInput) {
+          passwordInput.style.borderColor = '#ff5a5f';
+          passwordInput.style.boxShadow = '0 0 0 3px rgba(255,90,95,0.15)';
+        }
+      }
+    }
+  }
+});
+
 const loginForm = document.getElementById('loginForm');
 if (loginForm) {
   loginForm.addEventListener('submit', function(event) {
-    event.preventDefault();
+    const emailInput = document.querySelector('input[name="email"]');
+    const passwordInput = document.querySelector('input[name="password"]');
+    const email = (emailInput.value || '').trim().toLowerCase();
+    const password = passwordInput.value || '';
+    
+    // Validaciones del lado del cliente
+    if (!email || !password) {
+      event.preventDefault();
+      alert('⚠️ Por favor completa todos los campos');
+      return;
+    }
+    
+    // Validar formato de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      event.preventDefault();
+      alert('⚠️ Por favor ingresa un email válido');
+      return;
+    }
+    
+    // Actualizar el campo con el email limpio
+    emailInput.value = email;
+    
+    // Mostrar spinner de carga
     document.getElementById('loadingText').textContent = 'Iniciando sesión...';
     document.getElementById('loadingOverlay').classList.add('show');
+    
+    // Deshabilitar botón durante envío
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    
     window.requestAnimationFrame(() => {
       setTimeout(() => loginForm.submit(), 50);
     });
   });
+  
+  // Auto-trim del email mientras escribe
+  const emailInput = document.querySelector('input[name="email"]');
+  if (emailInput) {
+    emailInput.addEventListener('blur', function() {
+      this.value = this.value.trim().toLowerCase();
+    });
+    
+    emailInput.addEventListener('focus', function() {
+      // Remover estilos de error al escribir de nuevo
+      if (this.value === '') {
+        this.style.borderColor = '';
+        this.style.boxShadow = '';
+      }
+    });
+  }
+  
+  // Remover estilos de error de la contraseña al enfocarse
+  const passwordInput = document.querySelector('input[name="password"]');
+  if (passwordInput) {
+    passwordInput.addEventListener('focus', function() {
+      this.style.borderColor = '';
+      this.style.boxShadow = '';
+    });
+  }
 }
 </script>
 </body>
