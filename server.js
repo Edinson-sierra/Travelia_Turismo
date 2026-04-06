@@ -23,6 +23,38 @@ const supabase = createClient(
   process.env.SUPABASE_ANON_KEY
 );
 
+const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
+  ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
+  : null;
+
+function isDuplicateEmailError(error) {
+  if (!error) return false;
+  const msg = (error.message || error.msg || "").toString().toLowerCase();
+  const code = (error.code || "").toString().toLowerCase();
+  const status = Number(error.status || error.statusCode || 0);
+
+  return (
+    msg.includes("user already registered") ||
+    msg.includes("already has an account") ||
+    msg.includes("email already") ||
+    msg.includes("already in use") ||
+    msg.includes("duplicate") ||
+    msg.includes("already exists") ||
+    msg.includes("user exists") ||
+    msg.includes("account already exists") ||
+    msg.includes("correo ya") ||
+    msg.includes("correo existente") ||
+    msg.includes("ya está registrado") ||
+    msg.includes("ya registrado") ||
+    code.includes("already") ||
+    code.includes("registered") ||
+    code.includes("already_registered") ||
+    code.includes("email_exists") ||
+    code.includes("duplicate") ||
+    [400, 409, 422].includes(status)
+  );
+}
+
 app.use(cors());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -68,17 +100,71 @@ app.get("/register", (req, res) => res.render("register", { query: req.query }))
 
 app.post("/register", async (req, res) => {
   const { email, password } = req.body;
-  if (!email || !password) return res.redirect("/register?msg=campos_vacios");
-  if (password.length < 6) return res.redirect("/register?msg=password_corta");
-
-  const { data, error } = await supabase.auth.signUp({ email, password });
-  if (error) return res.redirect("/register?msg=error&detalle=" + encodeURIComponent(error.message));
-
-  if (data.user && data.session) {
-    req.session.user = { id: data.user.id, email: data.user.email };
-    return res.redirect("/home");
+  
+  // Validaciones básicas
+  if (!email || !password) {
+    return res.redirect("/register?msg=campos_vacios");
   }
-  res.redirect("/login?msg=confirma_email");
+  
+  // Normalizar email
+  const normalizedEmail = email.trim().toLowerCase();
+  
+  if (password.length < 6) {
+    return res.redirect("/register?msg=password_corta");
+  }
+
+  try {
+    // Si disponemos de la clave de servicio, comprobar si el usuario ya existe antes de firmar.
+    if (supabaseAdmin && supabaseAdmin.auth?.admin?.getUserByEmail) {
+      const { data: existingUser, error: adminError } = await supabaseAdmin.auth.admin.getUserByEmail(normalizedEmail);
+      if (!adminError && existingUser) {
+        return res.redirect("/register?msg=email_duplicado");
+      }
+      if (adminError && !adminError.message.toLowerCase().includes("not found")) {
+        console.warn("⚠️ Error admin getUserByEmail:", adminError.message);
+      }
+    }
+
+    const { data, error } = await supabase.auth.signUp({ 
+      email: normalizedEmail, 
+      password,
+      options: { emailRedirectTo: "http://localhost:3000/auth/callback" }
+    });
+
+    if (error) {
+      console.log("❌ Error registro:", error.message, "Code:", error.code, "Status:", error.status);
+      if (isDuplicateEmailError(error)) {
+        return res.redirect("/register?msg=email_duplicado");
+      }
+      return res.redirect("/register?msg=error&detalle=" + encodeURIComponent(error.message));
+    }
+
+    if (data.user) {
+      if (data.session) {
+        req.session.user = { id: data.user.id, email: data.user.email };
+        return res.redirect("/home");
+      }
+
+      const identities = Array.isArray(data.user.identities) ? data.user.identities : [];
+      const hasNonEmailProvider = identities.some((identity) => identity.provider && identity.provider !== "email");
+      const createdAt = data.user.created_at ? new Date(data.user.created_at).getTime() : 0;
+      const isOldUser = createdAt && Date.now() - createdAt > 60_000;
+      const confirmedAt = data.user.confirmed_at || data.user.email_confirmed_at || null;
+      const isEmailConfirmed = !!confirmedAt;
+
+      if (hasNonEmailProvider || isOldUser || isEmailConfirmed) {
+        console.log("⚠️ Registro detectó cuenta existente o OAuth para:", normalizedEmail, "identities:", identities, "confirmedAt:", confirmedAt);
+        return res.redirect("/register?msg=email_duplicado");
+      }
+
+      return res.redirect("/register?msg=confirma_email");
+    }
+
+    return res.redirect("/register?msg=error&detalle=No+se+pudo+crear+la+cuenta");
+  } catch (err) {
+    console.error("❌ Error interno:", err);
+    return res.redirect("/register?msg=error&detalle=" + encodeURIComponent(err.message || "Error interno"));
+  }
 });
 
 // ==========================
@@ -406,6 +492,11 @@ app.get("/reserva", async (req, res) => {
     fechaFin:    req.query.fecha_fin    || "",
     reservas:    reservas || []
   });
+});
+
+app.get("/mis-reservas", (req, res) => {
+  if (!req.session.user) return res.redirect("/login");
+  return res.redirect("/reserva");
 });
 
 // ==========================
