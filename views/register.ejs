@@ -160,6 +160,26 @@ font-size:13px;
 font-weight:600;
 }
 
+.msg-error {
+background: linear-gradient(135deg, rgba(255,90,95,0.2), rgba(255,60,60,0.15));
+color: #dc2626;
+border: 1.5px solid #ff5a5f;
+font-weight: 700;
+box-shadow: 0 2px 8px rgba(255,90,95,0.2);
+}
+
+.msg-warning {
+background: rgba(255,200,0,0.15);
+color: #b8860b;
+border: 1px solid rgba(255,200,0,0.3);
+}
+
+.msg-success {
+background: rgba(0,200,100,0.15);
+color: #00c864;
+border: 1px solid rgba(0,200,100,0.3);
+}
+
 /* INPUTS */
 
 .input-group{
@@ -333,23 +353,32 @@ padding:40px 30px;
     <%
       let texto = ""
       let clase = "msg-error"
+      let icono = "❌"
 
       if (query.msg === "campos_vacios") {
-        texto = "⚠️ Completa todos los campos"
+        texto = "Completa todos los campos"
         clase = "msg-warning"
+        icono = "⚠️"
       } else if (query.msg === "password_corta") {
-        texto = "⚠️ La contraseña debe tener mínimo 6 caracteres"
+        texto = "La contraseña debe tener mínimo 6 caracteres"
         clase = "msg-warning"
-      } else if (query.msg === "error") {
-        texto = "❌ Error al registrar: " + (query.detalle || "Intenta de nuevo")
+        icono = "⚠️"
+      } else if (query.msg === "email_duplicado") {
+        texto = "Este correo ya fue registrado. Usa otro email o ve a Iniciar Sesión si es tu cuenta"
         clase = "msg-error"
+        icono = "❌"
+      } else if (query.msg === "error") {
+        texto = "Error al registrar: " + (query.detalle || "Intenta de nuevo")
+        clase = "msg-error"
+        icono = "❌"
       } else if (query.msg === "confirma_email") {
-        texto = "📧 Revisa tu correo para confirmar tu cuenta"
+        texto = "el correo ya ha sido registrado intente con uno nuevo"
         clase = "msg-success"
+        icono = "❌"
       }
     %>
-    <div class="msg-box <%= clase %>">
-      <%= texto %>
+    <div class="msg-box <%= clase %>" id="messageBox">
+      <%= icono %> <%= texto %>
     </div>
   <% } %>
 
@@ -390,16 +419,86 @@ function togglePassword() {
   input.type = input.type === "password" ? "text" : "password"
 }
 
+// Bloquear si hay error de correo duplicado
+window.addEventListener('DOMContentLoaded', function() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const msg = urlParams.get('msg');
+  
+  if (msg === 'email_duplicado') {
+    // Limpiar campos
+    const emailInput = document.querySelector('input[name="email"]');
+    const passwordInput = document.querySelector('input[name="password"]');
+    if (emailInput) emailInput.value = '';
+    if (passwordInput) passwordInput.value = '';
+    
+    // Enfocar email
+    if (emailInput) {
+      emailInput.focus();
+      // Añadir borde rojo al campo de email
+      emailInput.style.borderColor = '#ff5a5f';
+      emailInput.style.boxShadow = '0 0 0 3px rgba(255,90,95,0.15)';
+    }
+  }
+});
+
 const registerForm = document.getElementById('registerForm');
 if (registerForm) {
   registerForm.addEventListener('submit', function(event) {
-    event.preventDefault();
+    const emailInput = document.querySelector('input[name="email"]');
+    const passwordInput = document.querySelector('input[name="password"]');
+    const email = (emailInput.value || '').trim().toLowerCase();
+    const password = passwordInput.value || '';
+    
+    // Validaciones del lado del cliente
+    if (!email || !password) {
+      event.preventDefault();
+      alert('⚠️ Por favor completa todos los campos');
+      return;
+    }
+    
+    // Validar formato de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      event.preventDefault();
+      alert('⚠️ Por favor ingresa un email válido');
+      return;
+    }
+    
+    // Validar longitud de contraseña
+    if (password.length < 6) {
+      event.preventDefault();
+      alert('⚠️ La contraseña debe tener mínimo 6 caracteres');
+      return;
+    }
+    
+    // Mostrar spinner de carga
     document.getElementById('loadingText').textContent = 'Registrando cuenta...';
     document.getElementById('loadingOverlay').classList.add('show');
+    
+    // Deshabilitar botón durante envío
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    
     window.requestAnimationFrame(() => {
       setTimeout(() => registerForm.submit(), 50);
     });
   });
+  
+  // Auto-trim del email mientras escribe
+  const emailInput = document.querySelector('input[name="email"]');
+  if (emailInput) {
+    emailInput.addEventListener('blur', function() {
+      this.value = this.value.trim().toLowerCase();
+    });
+    
+    emailInput.addEventListener('focus', function() {
+      // Remover estilos de error al escribir de nuevo
+      if (this.value === '') {
+        this.style.borderColor = '';
+        this.style.boxShadow = '';
+      }
+    });
+  }
 }
 </script>
 </body>
