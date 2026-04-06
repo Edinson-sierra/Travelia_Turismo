@@ -112,8 +112,8 @@ body{background:white;color:#333;}
     <a href="/chatbot">Chat <span class="nav-badge">IA</span></a>
   </div>
   <div class="nav-right">
-    <form action="/logout" method="GET">
-      <button class="logout-btn">Salir</button>
+    <form id="logoutForm" action="/logout" method="GET">
+      <button type="button" class="logout-btn" onclick="confirmarLogout(event)">Salir</button>
     </form>
   </div>
 </div>
@@ -282,6 +282,14 @@ window.addEventListener('DOMContentLoaded', function() {
 
   renderLugares(todosLosLugares);
 });
+
+function confirmarLogout(event) {
+  event.preventDefault();
+  const confirmar = confirm('¿Deseas cerrar sesión?');
+  if (confirmar) {
+    document.getElementById('logoutForm').submit();
+  }
+}
 </script>
 
 </body>
