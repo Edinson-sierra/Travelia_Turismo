@@ -712,6 +712,123 @@ app.get("/itinerario/data", async (req, res) => {
   res.json({ ok: true, itinerarios: enriched });
 });
 
+app.get("/perfil", async (req, res) => {
+  if (!req.session.user) return res.redirect("/login");
+
+  const userId = req.session.user.id;
+
+  try {
+
+    // ── 1. Datos del usuario desde Supabase Auth ──────────────
+    // Intentamos obtener el usuario completo (con metadata de OAuth)
+    let authUser = null;
+    try {
+      const { data } = await supabase.auth.admin
+        ? supabase.auth.getUser()       // cliente normal (desde sesión)
+        : Promise.resolve({ data: null });
+      authUser = data?.user || null;
+    } catch (_) {}
+
+    // Email e ID siempre los tenemos en la sesión
+    const email    = req.session.user.email || "";
+    const nombre   = email.split("@")[0]    || "Viajero";
+    const inicial  = nombre.charAt(0).toUpperCase();
+
+    // Provider: viene del user_metadata de Supabase si usaron OAuth
+    // Como no tenemos el user completo en sesión, usamos lo que tenemos
+    const provider = authUser?.app_metadata?.provider
+                  || authUser?.identities?.[0]?.provider
+                  || "email";
+
+    // Fecha de creación de la cuenta
+    const createdAt = authUser?.created_at
+                   || req.session.user.created_at
+                   || null;
+
+    const miembroDesde = createdAt
+      ? new Date(createdAt).toLocaleDateString("es-CO", { month: "long", year: "numeric" })
+      : "2026";
+
+    const lastSignIn = authUser?.last_sign_in_at || null;
+    const ultimoAcceso = lastSignIn
+      ? new Date(lastSignIn).toLocaleDateString("es-CO", { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" })
+      : "Hoy";
+
+    // ── 2. Reservas del usuario ───────────────────────────────
+    const { data: todasReservas } = await supabase
+      .from("reservas")
+      .select("*")
+      .eq("user_id", userId)
+      .order("fecha_inicio", { ascending: false });
+
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+
+    const reservasActivas = (todasReservas || []).filter(r => new Date(r.fecha_fin) >= hoy);
+    const reservasPasadas = (todasReservas || []).filter(r => new Date(r.fecha_fin) < hoy);
+
+    // Días viajados = suma de días de todas las reservas
+    const diasViajados = (todasReservas || []).reduce((acc, r) => {
+      const diff = (new Date(r.fecha_fin) - new Date(r.fecha_inicio)) / (1000 * 60 * 60 * 24);
+      return acc + Math.max(0, Math.ceil(diff));
+    }, 0);
+
+    // Destinos frecuentes
+    const conteo = {};
+    (todasReservas || []).forEach(r => {
+      if (r.lugar) conteo[r.lugar] = (conteo[r.lugar] || 0) + 1;
+    });
+    const destinosFavoritos = Object.entries(conteo)
+      .sort((a, b) => b[1] - a[1])
+      .map(([lugar, veces]) => ({ lugar, veces }));
+
+    // ── 3. Itinerarios ────────────────────────────────────────
+    const { data: itinerarios } = await supabase
+      .from("itinerarios")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    // ── 4. Render ─────────────────────────────────────────────
+    res.render("perfil", {
+      perfil: {
+        id:           userId,
+        email,
+        nombre,
+        inicial,
+        provider,
+        miembroDesde,
+        ultimoAcceso
+      },
+      stats: {
+        totalReservas:    (todasReservas || []).length,
+        reservasActivas:  reservasActivas.length,
+        reservasPasadas:  reservasPasadas.length,
+        totalItinerarios: (itinerarios || []).length,
+        diasViajados
+      },
+      reservasActivas,
+      reservasPasadas,
+      itinerarios:       itinerarios || [],
+      destinosFavoritos
+    });
+
+  } catch (err) {
+    console.log("❌ Error perfil:", err);
+    // Fallback con datos mínimos de sesión
+    const email   = req.session.user.email || "";
+    const nombre  = email.split("@")[0] || "Viajero";
+    res.render("perfil", {
+      perfil: { id: userId, email, nombre, inicial: nombre.charAt(0).toUpperCase(), provider: "email", miembroDesde: "2026", ultimoAcceso: "Hoy" },
+      stats:  { totalReservas: 0, reservasActivas: 0, reservasPasadas: 0, totalItinerarios: 0, diasViajados: 0 },
+      reservasActivas:  [],
+      reservasPasadas:  [],
+      itinerarios:      [],
+      destinosFavoritos: []
+    });
+  }
+});
+
+
 // ==========================
 // OTRAS VISTAS
 // ==========================
