@@ -5,516 +5,289 @@
 <title>Perfil - TravelAI</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
-
-:root{
-  --bg: #0b0f1a;
-  --surface: #111827;
-  --surface2: #1a2236;
-  --border: rgba(255,255,255,0.07);
-  --text: #f1f5f9;
-  --muted: #64748b;
-  --accent: #f97316;
-  --accent2: #6366f1;
-  --accent3: #a855f7;
-  --green: #22c55e;
-  --red: #ef4444;
-}
-
-*{ margin:0; padding:0; box-sizing:border-box; }
-
-body{
-  font-family:'DM Sans', sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  min-height:100vh;
-}
-
-/* ── NAVBAR ── */
-.navbar{
-  background:rgba(11,15,26,0.95);
-  backdrop-filter:blur(12px);
-  display:flex; justify-content:space-between; align-items:center;
-  padding:0 60px; height:64px;
-  position:sticky; top:0; z-index:200;
-  border-bottom:1px solid var(--border);
-}
-.logo{ display:flex; align-items:center; gap:8px; font-size:20px; font-weight:700; color:var(--text); text-decoration:none; }
-.logo-icon{ color:var(--accent); }
-.logo .ia{ color:var(--accent); }
-.nav-center{ display:flex; gap:4px; align-items:center; position:absolute; left:50%; transform:translateX(-50%); }
-.nav-center a{
-  text-decoration:none; color:var(--muted); font-size:14px; font-weight:500;
-  padding:6px 14px; border-radius:8px; transition:all 0.2s;
-}
-.nav-center a:hover{ color:var(--text); background:rgba(255,255,255,0.07); }
-.nav-center a.active{ color:var(--text); background:rgba(255,255,255,0.1); }
-.logout-btn{
-  background:var(--red); border:none; padding:8px 18px;
-  color:white; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600;
-  font-family:'DM Sans',sans-serif;
-}
-.logout-btn:hover{ background:#dc2626; }
-
-/* ── HERO PERFIL ── */
-.profile-hero{
-  position:relative; overflow:hidden;
-  background:linear-gradient(135deg, #0b0f1a 0%, #0f172a 50%, #1a0a2e 100%);
-  padding:60px 0 0;
-}
-.profile-hero::before{
-  content:'';
-  position:absolute; inset:0;
-  background:
-    radial-gradient(ellipse at 20% 50%, rgba(249,115,22,0.12) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 30%, rgba(99,102,241,0.15) 0%, transparent 60%),
-    radial-gradient(ellipse at 50% 90%, rgba(168,85,247,0.1) 0%, transparent 55%);
-}
-.hero-content{
-  position:relative; z-index:1;
-  max-width:1100px; margin:0 auto; padding:0 40px 48px;
-  display:flex; align-items:flex-end; gap:32px;
-}
-
-/* AVATAR */
-.avatar-wrap{ position:relative; flex-shrink:0; }
-.avatar{
-  width:110px; height:110px; border-radius:24px;
-  background:linear-gradient(135deg, var(--accent), var(--accent3));
-  display:flex; align-items:center; justify-content:center;
-  font-size:44px; font-weight:800;
-  font-family:'Playfair Display',serif;
-  color:white;
-  box-shadow:0 8px 32px rgba(249,115,22,0.35);
-  border:3px solid rgba(249,115,22,0.3);
-}
-.avatar-ring{
-  position:absolute; inset:-6px;
-  border-radius:28px;
-  border:2px solid transparent;
-  background:linear-gradient(135deg,rgba(249,115,22,0.4),rgba(168,85,247,0.4)) border-box;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: destination-out;
-  mask-composite: exclude;
-}
-
-/* INFO */
-.profile-info{ flex:1; }
-.profile-name{
-  font-family:'Playfair Display',serif;
-  font-size:32px; font-weight:800;
-  color:var(--text); margin-bottom:6px;
-  line-height:1.1;
-}
-.profile-email{ font-size:14px; color:var(--muted); margin-bottom:12px; }
-.profile-meta{ display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
-.meta-tag{
-  display:flex; align-items:center; gap:6px;
-  font-size:13px; color:var(--muted);
-  background:rgba(255,255,255,0.06);
-  padding:5px 12px; border-radius:20px;
-  border:1px solid var(--border);
-}
-.meta-tag span{ color:var(--text); font-weight:500; }
-
-/* PROVIDER BADGE */
-.provider-badge{
-  display:inline-flex; align-items:center; gap:6px;
-  background:rgba(99,102,241,0.15);
-  border:1px solid rgba(99,102,241,0.3);
-  padding:5px 12px; border-radius:20px;
-  font-size:12px; font-weight:600;
-  color:#a5b4fc;
-}
-
-/* ── STATS ROW ── */
-.stats-row{
-  background:var(--surface);
-  border-bottom:1px solid var(--border);
-}
-.stats-inner{
-  max-width:1100px; margin:0 auto; padding:0 40px;
-  display:grid; grid-template-columns:repeat(4,1fr);
-}
-.stat-item{
-  padding:24px 0; text-align:center;
-  border-right:1px solid var(--border);
-  transition:background 0.2s;
-}
-.stat-item:last-child{ border-right:none; }
-.stat-item:hover{ background:rgba(255,255,255,0.03); }
-.stat-num{
-  font-family:'Playfair Display',serif;
-  font-size:32px; font-weight:700;
-  background:linear-gradient(135deg,var(--accent),var(--accent3));
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-  line-height:1;
-}
-.stat-label{ font-size:12px; color:var(--muted); margin-top:6px; font-weight:500; text-transform:uppercase; letter-spacing:.5px; }
-
-/* ── MAIN CONTENT ── */
-.main{
-  max-width:1100px; margin:0 auto;
-  padding:40px 40px 80px;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:28px;
-}
-
-/* ── SECTION CARD ── */
-.section-card{
-  background:var(--surface);
-  border-radius:20px;
-  border:1px solid var(--border);
-  overflow:hidden;
-}
-.section-card.full{ grid-column:1/-1; }
-
-.section-head{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:20px 24px;
-  border-bottom:1px solid var(--border);
-}
-.section-head h2{
-  font-size:16px; font-weight:700; color:var(--text);
-  display:flex; align-items:center; gap:8px;
-}
-.section-head .count{
-  background:rgba(255,255,255,0.08);
-  font-size:11px; font-weight:700;
-  padding:2px 8px; border-radius:10px;
-  color:var(--muted);
-}
-.ver-todo{
-  font-size:12px; color:var(--accent2);
-  text-decoration:none; font-weight:600;
-}
-.ver-todo:hover{ text-decoration:underline; }
-
-.section-body{ padding:12px 0; }
-
-/* ── RESERVA ITEM ── */
-.r-item{
-  display:flex; align-items:center; gap:14px;
-  padding:12px 24px;
-  transition:background 0.15s;
-}
-.r-item:hover{ background:rgba(255,255,255,0.03); }
-.r-dot{
-  width:42px; height:42px; border-radius:12px;
-  display:flex; align-items:center; justify-content:center;
-  font-size:18px; flex-shrink:0;
-}
-.r-dot.activa{ background:rgba(99,102,241,0.15); }
-.r-dot.pasada{ background:rgba(100,116,139,0.12); }
-.r-info{ flex:1; min-width:0; }
-.r-nombre{ font-size:14px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.r-fecha{ font-size:12px; color:var(--muted); margin-top:2px; }
-.r-badge{
-  font-size:10px; font-weight:700; padding:3px 9px;
-  border-radius:20px; text-transform:uppercase; letter-spacing:.4px;
-  flex-shrink:0;
-}
-.r-badge.activa{ background:rgba(99,102,241,0.18); color:#a5b4fc; }
-.r-badge.pasada{ background:rgba(100,116,139,0.15); color:var(--muted); }
-
-/* ── ITINERARIO ITEM ── */
-.it-item{
-  display:flex; align-items:center; gap:14px;
-  padding:12px 24px;
-  transition:background 0.15s;
-}
-.it-item:hover{ background:rgba(255,255,255,0.03); }
-.it-icon{
-  width:42px; height:42px; border-radius:12px;
-  background:rgba(168,85,247,0.15);
-  display:flex; align-items:center; justify-content:center;
-  font-size:18px; flex-shrink:0;
-}
-.it-info{ flex:1; min-width:0; }
-.it-titulo{ font-size:14px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.it-fecha{ font-size:12px; color:var(--muted); margin-top:2px; }
-.it-badge{
-  font-size:10px; font-weight:700; padding:3px 9px;
-  border-radius:20px; text-transform:uppercase; letter-spacing:.4px;
-  flex-shrink:0;
-}
-.it-badge.activo{ background:rgba(34,197,94,0.15); color:#86efac; }
-.it-badge.pasado{ background:rgba(100,116,139,0.15); color:var(--muted); }
-
-/* ── EMPTY ── */
-.empty-state{
-  padding:40px 24px; text-align:center;
-  color:var(--muted);
-}
-.empty-icon{ font-size:36px; margin-bottom:10px; opacity:0.6; }
-.empty-state p{ font-size:14px; }
-.empty-cta{
-  display:inline-block; margin-top:14px;
-  background:linear-gradient(135deg,var(--accent2),var(--accent3));
-  color:white; padding:8px 18px; border-radius:10px;
-  text-decoration:none; font-size:13px; font-weight:600;
-}
-
-/* ── INFO CUENTA ── */
-.info-grid{ padding:20px 24px; display:flex; flex-direction:column; gap:14px; }
-.info-row{
-  display:flex; justify-content:space-between; align-items:center;
-  padding:12px 16px; background:rgba(255,255,255,0.04);
-  border-radius:10px; border:1px solid var(--border);
-}
-.info-label{ font-size:12px; color:var(--muted); font-weight:500; text-transform:uppercase; letter-spacing:.5px; }
-.info-value{ font-size:14px; color:var(--text); font-weight:500; }
-
-/* ── DESTINO FAVORITO ── */
-.fav-grid{ padding:16px 24px; display:flex; flex-direction:column; gap:10px; }
-.fav-item{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:12px 16px; background:rgba(255,255,255,0.04);
-  border-radius:10px; border:1px solid var(--border);
-  transition:background 0.15s;
-}
-.fav-item:hover{ background:rgba(255,255,255,0.07); }
-.fav-left{ display:flex; align-items:center; gap:10px; }
-.fav-num{ font-size:12px; color:var(--muted); font-weight:700; width:18px; }
-.fav-name{ font-size:14px; font-weight:600; color:var(--text); }
-.fav-count{
-  font-size:11px; color:var(--accent);
-  background:rgba(249,115,22,0.12);
-  padding:3px 9px; border-radius:10px; font-weight:600;
-}
-
-@media(max-width:768px){
-  .navbar{ padding:0 20px; }
-  .nav-center{ display:none; }
-  .hero-content{ flex-direction:column; align-items:flex-start; gap:20px; padding:0 20px 32px; }
-  .stats-inner{ grid-template-columns:repeat(2,1fr); }
-  .main{ grid-template-columns:1fr; padding:24px 20px 60px; }
-  .section-card.full{ grid-column:1; }
-}
-
+:root{--bg:#0b0f1a;--surface:#111827;--surface2:#1a2236;--border:rgba(255,255,255,0.07);--text:#f1f5f9;--muted:#64748b;--accent:#f97316;--accent2:#6366f1;--accent3:#a855f7;--green:#22c55e;--red:#ef4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.navbar{background:rgba(11,15,26,.95);backdrop-filter:blur(12px);display:flex;justify-content:space-between;align-items:center;padding:0 60px;height:64px;position:sticky;top:0;z-index:200;border-bottom:1px solid var(--border);}
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;color:var(--text);text-decoration:none;}
+.logo-icon{color:var(--accent);}.logo .ia{color:var(--accent);}
+.nav-center{display:flex;gap:4px;align-items:center;position:absolute;left:50%;transform:translateX(-50%);}
+.nav-center a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;padding:6px 14px;border-radius:8px;transition:all .2s;}
+.nav-center a:hover{color:var(--text);background:rgba(255,255,255,.07);}
+.nav-center a.active{color:var(--text);background:rgba(255,255,255,.1);}
+.logout-btn{background:var(--red);border:none;padding:8px 18px;color:white;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;font-family:"DM Sans",sans-serif;}
+.profile-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b0f1a,#0f172a,#1a0a2e);padding:60px 0 0;}
+.profile-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(249,115,22,.12) 0%,transparent 60%),radial-gradient(ellipse at 80% 30%,rgba(99,102,241,.15) 0%,transparent 60%);}
+.hero-content{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 40px 48px;display:flex;align-items:flex-end;gap:32px;}
+.avatar-wrap{position:relative;flex-shrink:0;cursor:pointer;}
+.avatar{width:110px;height:110px;border-radius:24px;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;font-family:"Playfair Display",serif;color:white;box-shadow:0 8px 32px rgba(249,115,22,.35);border:3px solid rgba(249,115,22,.3);overflow:hidden;transition:opacity .2s;}
+.avatar-overlay{position:absolute;inset:0;border-radius:24px;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;font-size:22px;}
+.avatar-wrap:hover .avatar-overlay{opacity:1;}.avatar-wrap:hover .avatar{opacity:.85;}
+.profile-info{flex:1;}
+.profile-name-wrap{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.profile-name{font-family:"Playfair Display",serif;font-size:30px;font-weight:800;color:var(--text);line-height:1.1;}
+.edit-btn{background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-family:"DM Sans",sans-serif;transition:all .2s;}
+.edit-btn:hover{background:rgba(255,255,255,.15);color:var(--text);}
+.profile-bio{font-size:14px;color:var(--muted);margin-bottom:12px;max-width:500px;line-height:1.6;}
+.profile-meta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px;}
+.meta-tag{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.06);padding:5px 12px;border-radius:20px;border:1px solid var(--border);}
+.meta-tag span{color:var(--text);font-weight:500;}
+.provider-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;color:#a5b4fc;}
+.stats-row{background:var(--surface);border-bottom:1px solid var(--border);}
+.stats-inner{max-width:1100px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:repeat(4,1fr);}
+.stat-item{padding:24px 0;text-align:center;border-right:1px solid var(--border);transition:background .2s;}
+.stat-item:last-child{border-right:none;}.stat-item:hover{background:rgba(255,255,255,.03);}
+.stat-num{font-family:"Playfair Display",serif;font-size:30px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.stat-label{font-size:12px;color:var(--muted);margin-top:6px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;}
+.main{max-width:1100px;margin:0 auto;padding:40px 40px 80px;display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+.section-card{background:var(--surface);border-radius:20px;border:1px solid var(--border);overflow:hidden;}
+.section-card.full{grid-column:1/-1;}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border);}
+.section-head h2{font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
+.cnt{background:rgba(255,255,255,.08);font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;color:var(--muted);}
+.ver-todo{font-size:12px;color:var(--accent2);text-decoration:none;font-weight:600;}
+.ver-todo:hover{text-decoration:underline;}
+.section-body{padding:12px 0;}
+.r-item,.it-item{display:flex;align-items:center;gap:14px;padding:12px 24px;transition:background .15s;}
+.r-item:hover,.it-item:hover{background:rgba(255,255,255,.03);}
+.r-dot{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.r-dot.activa{background:rgba(99,102,241,.15);}.r-dot.pasada{background:rgba(100,116,139,.12);}
+.it-icon{width:42px;height:42px;border-radius:12px;background:rgba(168,85,247,.15);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.r-info,.it-info{flex:1;min-width:0;}
+.r-nombre,.it-titulo{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.r-fecha,.it-fecha{font-size:12px;color:var(--muted);margin-top:2px;}
+.r-badge,.it-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px;flex-shrink:0;}
+.r-badge.activa{background:rgba(99,102,241,.18);color:#a5b4fc;}.r-badge.pasada{background:rgba(100,116,139,.15);color:var(--muted);}
+.it-badge.activo{background:rgba(34,197,94,.15);color:#86efac;}.it-badge.pasado{background:rgba(100,116,139,.15);color:var(--muted);}
+.empty-state{padding:40px 24px;text-align:center;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:10px;opacity:.6;}.empty-state p{font-size:14px;}
+.empty-cta{display:inline-block;margin-top:14px;background:linear-gradient(135deg,var(--accent2),var(--accent3));color:white;padding:8px 18px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:600;}
+.info-grid{padding:20px 24px;display:flex;flex-direction:column;gap:12px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(255,255,255,.04);border-radius:10px;border:1px solid var(--border);}
+.info-label{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px;}
+.info-value{font-size:14px;color:var(--text);font-weight:500;}
+.fav-grid{padding:16px 24px;display:flex;flex-direction:column;gap:10px;}
+.fav-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(255,255,255,.04);border-radius:10px;border:1px solid var(--border);transition:background .15s;}
+.fav-item:hover{background:rgba(255,255,255,.07);}
+.fav-left{display:flex;align-items:center;gap:10px;}
+.fav-num{font-size:12px;color:var(--muted);font-weight:700;width:18px;}
+.fav-name{font-size:14px;font-weight:600;color:var(--text);}
+.fav-count{font-size:11px;color:var(--accent);background:rgba(249,115,22,.12);padding:3px 9px;border-radius:10px;font-weight:600;}
+/* MODALES */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:#1a2236;border-radius:22px;padding:36px 32px;max-width:460px;width:90%;box-shadow:0 24px 60px rgba(0,0,0,.5);border:1px solid var(--border);animation:slideUp .25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.modal-title{font-family:"Playfair Display",serif;font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.field input,.field textarea{width:100%;background:rgba(255,255,255,.06);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--text);font-family:"DM Sans",sans-serif;outline:none;transition:border-color .2s;}
+.field input:focus,.field textarea:focus{border-color:var(--accent2);}
+.field textarea{resize:vertical;min-height:80px;}
+.modal-btns{display:flex;gap:10px;margin-top:4px;}
+.btn-cancel-modal{flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;font-family:"DM Sans",sans-serif;}
+.btn-save{flex:2;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent2),var(--accent3));color:white;font-size:14px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif;}
+.btn-save:hover{opacity:.88;}
+.avatar-options{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;}
+.av-opt{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;border:2px solid transparent;background:rgba(255,255,255,.06);transition:all .2s;}
+.av-opt:hover{border-color:var(--accent2);}.av-opt.selected{border-color:var(--accent2);background:rgba(99,102,241,.2);}
+.toast{position:fixed;bottom:28px;right:28px;background:var(--green);color:white;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(34,197,94,.3);z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+@media(max-width:768px){.navbar{padding:0 20px;}.nav-center{display:none;}.hero-content{flex-direction:column;align-items:flex-start;gap:20px;padding:0 20px 32px;}.stats-inner{grid-template-columns:repeat(2,1fr);}.main{grid-template-columns:1fr;padding:24px 20px 60px;}.section-card.full{grid-column:1;}}
 </style>
 </head>
 <body>
 
-<!-- NAVBAR -->
 <div class="navbar">
-  <a class="logo" href="/home">
-    <span class="logo-icon">📍</span>
-    <span>Travel <span class="ia">IA</span></span>
-  </a>
+  <a class="logo" href="/home"><span class="logo-icon">📍</span><span>Travel <span class="ia">IA</span></span></a>
   <div class="nav-center">
-    <a href="/home">Inicio</a>
-    <a href="/explorar">Explorar</a>
-    <a href="/itinerario">Itinerario</a>
-    <a href="/reserva">Reservas</a>
-    <a href="/chatbot">Chat</a>
-    <a href="/perfil" class="active">Perfil</a>
+    <a href="/home">Inicio</a><a href="/explorar">Explorar</a>
+    <a href="/itinerario">Itinerario</a><a href="/reserva">Reservas</a>
+    <a href="/chatbot">Chat</a><a href="/perfil" class="active">Perfil</a>
   </div>
   <div style="display:flex;align-items:center;">
-    <form action="/logout" method="GET">
-      <button class="logout-btn">Salir</button>
-    </form>
+    <form action="/logout" method="GET"><button class="logout-btn">Salir</button></form>
   </div>
 </div>
 
-<!-- HERO PERFIL -->
 <div class="profile-hero">
   <div class="hero-content">
-    <div class="avatar-wrap">
-      <div class="avatar"><%= perfil.inicial %></div>
-      <div class="avatar-ring"></div>
+    <div class="avatar-wrap" onclick="abrirModalAvatar()">
+      <div class="avatar" id="avatarDisplay"><%= perfil.inicial %></div>
+      <div class="avatar-overlay">✏️</div>
     </div>
     <div class="profile-info">
-      <div class="profile-name"><%= perfil.nombre %></div>
-      <div class="profile-email"><%= perfil.email %></div>
+      <div class="profile-name-wrap">
+        <div class="profile-name" id="displayNombre"><%= perfil.nombre %></div>
+        <button class="edit-btn" onclick="abrirModalEditar()">✏️ Editar perfil</button>
+      </div>
+      <div class="profile-bio" id="displayBio"><%= perfil.bio || "Explorador del mundo 🌍 · Agrega una bio sobre ti" %></div>
       <div class="profile-meta">
         <div class="meta-tag">📅 Miembro desde <span><%= perfil.miembroDesde %></span></div>
         <div class="meta-tag">✈️ <span><%= stats.totalReservas %></span> viajes realizados</div>
-        <% if (perfil.provider && perfil.provider !== 'email') { %>
-        <div class="provider-badge">
-          <%= perfil.provider === 'google' ? '🔵 Google Account' : '🔗 ' + perfil.provider %>
-        </div>
+        <% if (perfil.provider && perfil.provider !== "email") { %>
+        <div class="provider-badge"><%= perfil.provider === "google" ? "🔵 Google Account" : "🔗 " + perfil.provider %></div>
         <% } %>
       </div>
     </div>
   </div>
 </div>
 
-<!-- STATS -->
 <div class="stats-row">
   <div class="stats-inner">
-    <div class="stat-item">
-      <div class="stat-num"><%= stats.totalReservas %></div>
-      <div class="stat-label">Reservas</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num"><%= stats.reservasActivas %></div>
-      <div class="stat-label">Activas</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num"><%= stats.totalItinerarios %></div>
-      <div class="stat-label">Itinerarios</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num"><%= stats.diasViajados %></div>
-      <div class="stat-label">Días viajados</div>
-    </div>
+    <div class="stat-item"><div class="stat-num"><%= stats.totalReservas %></div><div class="stat-label">Reservas</div></div>
+    <div class="stat-item"><div class="stat-num"><%= stats.reservasActivas %></div><div class="stat-label">Activas</div></div>
+    <div class="stat-item"><div class="stat-num"><%= stats.totalItinerarios %></div><div class="stat-label">Itinerarios</div></div>
+    <div class="stat-item"><div class="stat-num"><%= stats.diasViajados %></div><div class="stat-label">Días viajados</div></div>
   </div>
 </div>
 
-<!-- CONTENIDO -->
 <div class="main">
 
-  <!-- RESERVAS ACTIVAS -->
   <div class="section-card">
     <div class="section-head">
-      <h2>✈️ Reservas activas <span class="count"><%= stats.reservasActivas %></span></h2>
+      <h2>✈️ Reservas activas <span class="cnt"><%= stats.reservasActivas %></span></h2>
       <a class="ver-todo" href="/reserva">Ver todas</a>
     </div>
     <div class="section-body">
       <% if (!reservasActivas || reservasActivas.length === 0) { %>
-      <div class="empty-state">
-        <div class="empty-icon">🏖️</div>
-        <p>No tienes reservas activas</p>
-        <a class="empty-cta" href="/home">Explorar destinos</a>
-      </div>
-      <% } else { %>
-        <% reservasActivas.forEach(r => {
-          const fi = new Date(r.fecha_inicio).toLocaleDateString('es-CO',{day:'2-digit',month:'short'});
-          const ff = new Date(r.fecha_fin).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
-        %>
-        <div class="r-item">
-          <div class="r-dot activa">✈️</div>
-          <div class="r-info">
-            <div class="r-nombre"><%= r.lugar %></div>
-            <div class="r-fecha">📅 <%= fi %> → <%= ff %></div>
-          </div>
-          <span class="r-badge activa">Activa</span>
-        </div>
-        <% }) %>
-      <% } %>
+      <div class="empty-state"><div class="empty-icon">🏖️</div><p>No tienes reservas activas</p><a class="empty-cta" href="/home">Explorar destinos</a></div>
+      <% } else { reservasActivas.forEach(r => { const fi=new Date(r.fecha_inicio).toLocaleDateString("es-CO",{day:"2-digit",month:"short"}); const ff=new Date(r.fecha_fin).toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"}); %>
+      <div class="r-item"><div class="r-dot activa">✈️</div><div class="r-info"><div class="r-nombre"><%= r.lugar %></div><div class="r-fecha">📅 <%= fi %> → <%= ff %></div></div><span class="r-badge activa">Activa</span></div>
+      <% }) } %>
     </div>
   </div>
 
-  <!-- HISTORIAL RESERVAS -->
   <div class="section-card">
     <div class="section-head">
-      <h2>✅ Historial de viajes <span class="count"><%= stats.reservasPasadas %></span></h2>
+      <h2>✅ Historial <span class="cnt"><%= stats.reservasPasadas %></span></h2>
       <a class="ver-todo" href="/reserva">Ver todas</a>
     </div>
     <div class="section-body">
       <% if (!reservasPasadas || reservasPasadas.length === 0) { %>
-      <div class="empty-state">
-        <div class="empty-icon">🗺️</div>
-        <p>Aún no tienes viajes completados</p>
-      </div>
-      <% } else { %>
-        <% reservasPasadas.slice(0,5).forEach(r => {
-          const fi = new Date(r.fecha_inicio).toLocaleDateString('es-CO',{day:'2-digit',month:'short'});
-          const ff = new Date(r.fecha_fin).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
-        %>
-        <div class="r-item">
-          <div class="r-dot pasada">✅</div>
-          <div class="r-info">
-            <div class="r-nombre"><%= r.lugar %></div>
-            <div class="r-fecha">📅 <%= fi %> → <%= ff %></div>
-          </div>
-          <span class="r-badge pasada">Pasada</span>
-        </div>
-        <% }) %>
-      <% } %>
+      <div class="empty-state"><div class="empty-icon">🗺️</div><p>Aún no tienes viajes completados</p></div>
+      <% } else { reservasPasadas.slice(0,5).forEach(r => { const fi=new Date(r.fecha_inicio).toLocaleDateString("es-CO",{day:"2-digit",month:"short"}); const ff=new Date(r.fecha_fin).toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"}); %>
+      <div class="r-item"><div class="r-dot pasada">✅</div><div class="r-info"><div class="r-nombre"><%= r.lugar %></div><div class="r-fecha">📅 <%= fi %> → <%= ff %></div></div><span class="r-badge pasada">Pasada</span></div>
+      <% }) } %>
     </div>
   </div>
 
-  <!-- ITINERARIOS -->
   <div class="section-card">
     <div class="section-head">
-      <h2>📋 Mis itinerarios <span class="count"><%= stats.totalItinerarios %></span></h2>
+      <h2>📋 Mis itinerarios <span class="cnt"><%= stats.totalItinerarios %></span></h2>
       <a class="ver-todo" href="/itinerario">Ver todos</a>
     </div>
     <div class="section-body">
       <% if (!itinerarios || itinerarios.length === 0) { %>
-      <div class="empty-state">
-        <div class="empty-icon">📋</div>
-        <p>No tienes itinerarios creados</p>
-        <a class="empty-cta" href="/itinerario">Crear itinerario</a>
-      </div>
-      <% } else { %>
-        <% itinerarios.slice(0,5).forEach(it => {
-          const hoy    = new Date(); hoy.setHours(0,0,0,0);
-          const fin    = new Date(it.fecha_fin);
-          const activo = fin >= hoy;
-          const fi     = new Date(it.fecha_inicio).toLocaleDateString('es-CO',{day:'2-digit',month:'short'});
-          const ff     = new Date(it.fecha_fin).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
-        %>
-        <div class="it-item">
-          <div class="it-icon">🗺️</div>
-          <div class="it-info">
-            <div class="it-titulo"><%= it.titulo %></div>
-            <div class="it-fecha">📅 <%= fi %> → <%= ff %></div>
-          </div>
-          <span class="it-badge <%= activo ? 'activo' : 'pasado' %>"><%= activo ? 'Activo' : 'Pasado' %></span>
-        </div>
-        <% }) %>
-      <% } %>
+      <div class="empty-state"><div class="empty-icon">📋</div><p>No tienes itinerarios creados</p><a class="empty-cta" href="/itinerario">Crear itinerario</a></div>
+      <% } else { itinerarios.slice(0,5).forEach(it => { const hoy=new Date(); hoy.setHours(0,0,0,0); const activo=new Date(it.fecha_fin)>=hoy; const fi=new Date(it.fecha_inicio).toLocaleDateString("es-CO",{day:"2-digit",month:"short"}); const ff=new Date(it.fecha_fin).toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"}); %>
+      <div class="it-item"><div class="it-icon">🗺️</div><div class="it-info"><div class="it-titulo"><%= it.titulo %></div><div class="it-fecha">📅 <%= fi %> → <%= ff %></div></div><span class="it-badge <%= activo?"activo":"pasado" %>"><%= activo?"Activo":"Pasado" %></span></div>
+      <% }) } %>
     </div>
   </div>
 
-  <!-- DESTINOS FAVORITOS -->
   <div class="section-card">
-    <div class="section-head">
-      <h2>🔥 Destinos frecuentes</h2>
-    </div>
+    <div class="section-head"><h2>🔥 Destinos frecuentes</h2></div>
     <% if (!destinosFavoritos || destinosFavoritos.length === 0) { %>
-    <div class="empty-state">
-      <div class="empty-icon">🌍</div>
-      <p>Haz reservas para ver tus destinos favoritos</p>
-    </div>
+    <div class="empty-state"><div class="empty-icon">🌍</div><p>Haz reservas para ver tus destinos favoritos</p></div>
     <% } else { %>
     <div class="fav-grid">
       <% destinosFavoritos.slice(0,5).forEach((d,i) => { %>
-      <div class="fav-item">
-        <div class="fav-left">
-          <div class="fav-num">#<%= i+1 %></div>
-          <div class="fav-name"><%= d.lugar %></div>
-        </div>
-        <div class="fav-count"><%= d.veces %> <%= d.veces === 1 ? 'vez' : 'veces' %></div>
-      </div>
+      <div class="fav-item"><div class="fav-left"><div class="fav-num">#<%= i+1 %></div><div class="fav-name"><%= d.lugar %></div></div><div class="fav-count"><%= d.veces %> <%= d.veces===1?"vez":"veces" %></div></div>
       <% }) %>
     </div>
     <% } %>
   </div>
 
-  <!-- INFO CUENTA -->
   <div class="section-card full">
-    <div class="section-head">
-      <h2>👤 Información de cuenta</h2>
-    </div>
+    <div class="section-head"><h2>👤 Información de cuenta</h2></div>
     <div class="info-grid">
-      <div class="info-row">
-        <span class="info-label">Email</span>
-        <span class="info-value"><%= perfil.email %></span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Proveedor</span>
-        <span class="info-value"><%= perfil.provider === 'google' ? '🔵 Google' : perfil.provider === 'email' ? '📧 Email / contraseña' : perfil.provider %></span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">ID de usuario</span>
-        <span class="info-value" style="font-size:12px;font-family:monospace;color:var(--muted);"><%= perfil.id %></span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Miembro desde</span>
-        <span class="info-value"><%= perfil.miembroDesde %></span>
-      </div>
-      <div class="info-row">
-        <span class="info-label">Último acceso</span>
-        <span class="info-value"><%= perfil.ultimoAcceso %></span>
-      </div>
+      <div class="info-row"><span class="info-label">Email</span><span class="info-value"><%= perfil.email %></span></div>
+      <div class="info-row"><span class="info-label">Proveedor</span><span class="info-value"><%= perfil.provider==="google"?"🔵 Google":perfil.provider==="email"?"📧 Email / contraseña":perfil.provider %></span></div>
+      <div class="info-row"><span class="info-label">ID de usuario</span><span class="info-value" style="font-size:12px;font-family:monospace;color:var(--muted);"><%= perfil.id %></span></div>
+      <div class="info-row"><span class="info-label">Miembro desde</span><span class="info-value"><%= perfil.miembroDesde %></span></div>
+      <div class="info-row"><span class="info-label">Último acceso</span><span class="info-value"><%= perfil.ultimoAcceso %></span></div>
     </div>
   </div>
 
 </div>
 
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modalEditar">
+  <div class="modal">
+    <div class="modal-title">Editar perfil</div>
+    <div class="modal-sub">Personaliza cómo apareces en TravelAI</div>
+    <div class="field"><label>Nombre para mostrar</label><input type="text" id="inputNombre" placeholder="Tu nombre..." maxlength="40"></div>
+    <div class="field"><label>Bio</label><textarea id="inputBio" placeholder="Cuéntanos algo sobre ti..." maxlength="150"></textarea></div>
+    <div class="modal-btns">
+      <button class="btn-cancel-modal" onclick="cerrarModalEditar()">Cancelar</button>
+      <button class="btn-save" onclick="guardarPerfil()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AVATAR -->
+<div class="modal-overlay" id="modalAvatar">
+  <div class="modal">
+    <div class="modal-title">Elige tu avatar</div>
+    <div class="modal-sub">Selecciona un emoji como tu foto de perfil</div>
+    <div class="avatar-options" id="avatarOptions"></div>
+    <div class="modal-btns" style="margin-top:20px;">
+      <button class="btn-cancel-modal" onclick="cerrarModalAvatar()">Cancelar</button>
+      <button class="btn-save" onclick="guardarAvatar()">Guardar avatar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Guardado</div>
+
+<script>
+let avatarSeleccionado = localStorage.getItem("perfil_avatar") || ""
+const EMOJIS = ["🧳","✈️","🌍","🏖️","🏔️","🌴","🗺️","🧭","🤿","⛷️","🏄","🚀","🌊","🦁","🐬","🦋","🌺","🌸","🍀","⭐","🔥","💫","🎯","🎨"]
+
+function abrirModalEditar(){
+  document.getElementById("inputNombre").value = document.getElementById("displayNombre").textContent
+  document.getElementById("inputBio").value    = document.getElementById("displayBio").textContent.replace("Explorador del mundo 🌍 · Agrega una bio sobre ti","").trim()
+  document.getElementById("modalEditar").classList.add("show")
+}
+function cerrarModalEditar(){ document.getElementById("modalEditar").classList.remove("show") }
+function guardarPerfil(){
+  const nombre=document.getElementById("inputNombre").value.trim()
+  const bio=document.getElementById("inputBio").value.trim()
+  if(nombre){ document.getElementById("displayNombre").textContent=nombre; localStorage.setItem("perfil_nombre",nombre) }
+  document.getElementById("displayBio").textContent=bio||"Explorador del mundo 🌍"
+  localStorage.setItem("perfil_bio",bio)
+  cerrarModalEditar(); mostrarToast("✅ Perfil actualizado")
+}
+
+function abrirModalAvatar(){
+  const c=document.getElementById("avatarOptions"); c.innerHTML=""
+  EMOJIS.forEach(e=>{ const d=document.createElement("div"); d.className="av-opt"+(e===avatarSeleccionado?" selected":""); d.textContent=e; d.onclick=()=>{ document.querySelectorAll(".av-opt").forEach(x=>x.classList.remove("selected")); d.classList.add("selected"); avatarSeleccionado=e }; c.appendChild(d) })
+  document.getElementById("modalAvatar").classList.add("show")
+}
+function cerrarModalAvatar(){ document.getElementById("modalAvatar").classList.remove("show") }
+function guardarAvatar(){
+  if(!avatarSeleccionado){ cerrarModalAvatar(); return }
+  const av=document.getElementById("avatarDisplay"); av.textContent=avatarSeleccionado; av.style.fontSize="44px"
+  localStorage.setItem("perfil_avatar",avatarSeleccionado)
+  cerrarModalAvatar(); mostrarToast("✅ Avatar actualizado")
+}
+
+function mostrarToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2800) }
+
+document.addEventListener("DOMContentLoaded",()=>{
+  const nombre=localStorage.getItem("perfil_nombre")
+  const bio=localStorage.getItem("perfil_bio")
+  const avatar=localStorage.getItem("perfil_avatar")
+  if(nombre) document.getElementById("displayNombre").textContent=nombre
+  if(bio) document.getElementById("displayBio").textContent=bio
+  if(avatar){ avatarSeleccionado=avatar; const av=document.getElementById("avatarDisplay"); av.textContent=avatar; av.style.fontSize="44px" }
+})
+
+document.getElementById("modalEditar").addEventListener("click",function(e){ if(e.target===this) cerrarModalEditar() })
+document.getElementById("modalAvatar").addEventListener("click",function(e){ if(e.target===this) cerrarModalAvatar() })
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ cerrarModalEditar(); cerrarModalAvatar() } })
+</script>
 </body>
 </html>
